@@ -1,7 +1,7 @@
 // Cloudflare Pages Function: /api/ai
 // 필요한 환경 변수(Cloudflare에서 "암호화"로 저장):
 //   AI_PIN 과, 아래 둘 중 하나의 키
-//   GEMINI_API_KEY  (있으면 Gemini 사용. 모델은 AI_MODEL, 기본 gemini-2.5-flash)
+//   GEMINI_API_KEY  (있으면 Gemini 사용. 모델은 AI_MODEL, 기본 gemini-3.5-flash-lite)
 //   ANTHROPIC_API_KEY (Gemini 키가 없을 때 Claude 사용. 모델은 AI_MODEL, 기본 claude-haiku-5-5)
 // 선택: AI_KV (KV 바인딩, 하루 사용량 제한), AI_DAILY_LIMIT (기본 60)
 
@@ -79,7 +79,7 @@ export async function onRequestPost({ request, env }) {
 
   let text = '';
   if (env.GEMINI_API_KEY) {
-    const model = String(env.AI_MODEL || 'gemini-2.5-flash');
+    const model = String(env.AI_MODEL || 'gemini-3.5-flash-lite');
     if (!/^[A-Za-z0-9._-]+$/.test(model)) return json({ error: 'not_configured' }, 503);
     let r;
     try {
