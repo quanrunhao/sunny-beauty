@@ -162,7 +162,7 @@ svg.chart { width: 100%; height: auto; display: block; margin-top: 10px; }
 .hdr-r { display: flex; gap: 8px; align-items: center; }
 .gear[data-act=reload] { width: 40px; padding: 0; font-size: 20px; }
 .brand { white-space: nowrap; }
-.brand small { display: none; }
+.ver { font-family: var(--font-body); font-weight: 400; font-size: 11px; color: var(--muted); margin-left: 6px; letter-spacing: .02em; vertical-align: middle; }
 .gear { white-space: nowrap; }
 .gear { background: var(--surface); border: 1px solid var(--line); border-radius: 99px; min-height: 36px; padding: 0 14px; font-size: 14px; cursor: pointer; }
 .tl { display: grid; gap: 6px; margin-top: 12px; }
@@ -183,7 +183,7 @@ svg.chart { width: 100%; height: auto; display: block; margin-top: 10px; }
 </style>
 </head>
 <body>
-<header><div class="wrap"><div class="brand">써니뷰티<small>가게 관리</small></div><div class="hdr-r"><span class="chip" id="status">확인 중</span><button type="button" class="gear" data-act="reload" aria-label="새로고침, 최신 버전 받기">↻</button><button type="button" class="gear" data-act="settings">설정</button></div></div></header>
+<header><div class="wrap"><div class="brand">써니뷰티<span class="ver" id="ver"></span></div><div class="hdr-r"><span class="chip" id="status">확인 중</span><button type="button" class="gear" data-act="reload" aria-label="새로고침, 최신 버전 받기">↻</button><button type="button" class="gear" data-act="settings">설정</button></div></div></header>
 <nav aria-label="메뉴"><div class="in" id="nav"></div></nav>
 <main class="wrap" id="view"></main>
 <div id="modal"></div>
@@ -191,7 +191,7 @@ svg.chart { width: 100%; height: auto; display: block; margin-top: 10px; }
 
 <script>
 // ===== 가게 설정 (여기만 고치면 문구와 기본 가격이 바뀝니다) =====
-var VERSION = '2026-12-09 ai2';
+var VERSION = 'v001'; // 업데이트할 때마다 v002, v003 … 으로 올립니다
 var HOURS = { open: 10, close: 20 }; // 시간표에 보이는 영업시간
 var SHOP = { name: '써니뷰티', phone: '010-0000-0000', reviewUrl: 'https://map.naver.com/', reviewPerk: '다음 방문 때 3,000원 할인' };
 var SERVICES = [
@@ -404,6 +404,7 @@ function renderNav(n) {
   }).join('');
 }
 function render() {
+  $('#ver').textContent = VERSION;
   var st = $('#status');
   if (Store.mode === 'cloud') { st.className = 'chip'; st.textContent = '자동 저장 중'; st.title = '입력하면 바로 저장돼요'; }
   else if (Store.mode === 'local') { st.className = 'chip local'; st.textContent = '폰에 저장'; st.title = '다른 기기에서는 보이지 않아요. 설정에서 백업하세요.'; }
