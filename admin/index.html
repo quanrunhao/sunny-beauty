@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f3f4">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="써니뷰티">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>써니뷰티 관리</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="claude:search" content="뷰티샵 사장님용 가게 관리 화면. 오늘의 예약, 월별 예약 캘린더, 매출과 지출 정산, 손님 정보와 방문 기록, 재방문 및 후기 요청 문자 안내를 한 곳에서 관리한다. 모바일 우선의 밝은 장부 스타일이며 예약 관리, 매출 장부, 고객 관리(CRM)라고도 부른다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 레이아웃: 모바일은 하단 탭 5개, 넓은 화면은 상단 탭. 한 화면에 한 가지 일만 보여준다. */
+:root {
+  --paper: #f7f3f4; --surface: #ffffff; --ink: #2b2230; --muted: #6d6373;
+  --rose: #b0476b; --rose-soft: #f0dde5; --line: #e2d8dd;
+  --ok: #2f7d5b; --ok-soft: #e1f0e8; --warn: #9a6a14; --warn-soft: #f5ead2; --bad: #b3402f; --bad-soft: #f6dfda;
+  --font-display: "Gowun Batang", serif; --font-body: "Noto Sans KR", system-ui, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55; padding-bottom: calc(92px + env(safe-area-inset-bottom)); -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
+button, a, label, select { touch-action: manipulation; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--rose); outline-offset: 2px; }
+.wrap { max-width: 520px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-left)) 0 max(16px, env(safe-area-inset-right)); }
+h1, h2, h3 { font-family: var(--font-display); margin: 0; text-wrap: balance; }
+h2 { font-size: 24px; }
+h3 { font-size: 19px; }
+small, .muted { color: var(--muted); }
+
+header { padding: calc(14px + env(safe-area-inset-top)) 0 8px; }
+header .wrap { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.brand { font-family: var(--font-display); font-weight: 700; font-size: 20px; }
+.brand small { font-family: var(--font-body); font-weight: 400; margin-left: 6px; font-size: 13px; }
+.chip { font-size: 13px; padding: 4px 12px; border-radius: 99px; background: var(--ok-soft); color: var(--ok); white-space: nowrap; border: 0; }
+.chip.local { background: var(--warn-soft); color: var(--warn); }
+
+nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+nav .in { max-width: 520px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); }
+nav button { background: none; border: 0; padding: 8px 2px 8px; min-height: 68px; display: grid; justify-items: center; gap: 2px; font-size: 13px; color: var(--muted); cursor: pointer; position: relative; }
+nav button svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+nav button[aria-current="page"] { color: var(--rose); font-weight: 700; }
+nav .badge { position: absolute; top: 4px; left: calc(50% + 8px); min-width: 20px; height: 20px; border-radius: 10px; background: var(--rose); color: #fff; font-size: 12px; display: grid; place-items: center; padding: 0 5px; }
+
+main { padding: 20px 0 20px; display: grid; gap: 20px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px 16px; }
+.card > h3 { margin-bottom: 4px; }
+.sec-h { display: flex; justify-content: space-between; align-items: end; gap: 8px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 0 20px; border-radius: 12px; border: 1.5px solid var(--ink); background: var(--surface); font-weight: 700; cursor: pointer; font-size: 16px; }
+.btn.solid { background: var(--rose); border-color: var(--rose); color: #fff; }
+.btn.ghost { border-color: var(--line); }
+.btn.danger { border-color: var(--bad); color: var(--bad); }
+.btn.sm { min-height: 40px; padding: 0 14px; font-size: 14px; }
+.btn:active { filter: brightness(.92); }
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 14px; text-align: left; cursor: default; }
+button.tile { cursor: pointer; }
+.tile .k { font-size: 13px; color: var(--muted); }
+.tile .v { font-family: var(--font-display); font-weight: 700; font-size: 22px; overflow-wrap: anywhere; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.tile .d { font-size: 13px; color: var(--muted); }
+.up { color: var(--ok); } .down { color: var(--bad); }
+
+.list { display: grid; gap: 8px; margin-top: 12px; }
+.appt { width: 100%; text-align: left; display: grid; grid-template-columns: 52px 1fr auto; gap: 10px; align-items: center; background: var(--paper); border: 1px solid var(--line); border-left: 5px solid var(--ink); border-radius: 12px; padding: 12px 12px; cursor: pointer; }
+.appt .t b { font-variant-numeric: tabular-nums; font-size: 18px; display: block; line-height: 1.2; }
+.appt .t small { font-variant-numeric: tabular-nums; }
+.appt .m small { display: block; font-size: 14px; line-height: 1.4; }
+.appt .warn { color: var(--warn); font-size: 13px; }
+.appt.s-완료 { border-left-color: var(--ok); }
+.appt.s-취소, .appt.s-노쇼 { border-left-color: var(--muted); opacity: .75; }
+.appt.s-취소 .m b { text-decoration: line-through; }
+.appt.s-노쇼 { border-left-color: var(--bad); }
+.st { font-size: 13px; font-weight: 700; padding: 2px 10px; border-radius: 99px; background: var(--line); }
+.s-완료 .st { background: var(--ok-soft); color: var(--ok); }
+.s-노쇼 .st { background: var(--bad-soft); color: var(--bad); }
+.pill { font-size: 12px; padding: 1px 8px; border-radius: 99px; font-weight: 500; margin-left: 4px; background: var(--line); color: var(--muted); }
+.pill.regular { background: var(--rose-soft); color: var(--rose); }
+.pill.new { background: var(--ok-soft); color: var(--ok); }
+.pill.dormant { background: var(--warn-soft); color: var(--warn); }
+.empty { text-align: center; padding: 28px 12px; color: var(--muted); }
+.empty .btn { margin-top: 12px; }
+
+.mhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mhead h2 { font-size: 22px; font-variant-numeric: tabular-nums; }
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 12px; }
+.cal .dow { text-align: center; font-size: 13px; color: var(--muted); padding: 4px 0; }
+.cal .dow:first-child { color: var(--bad); }
+.cal button { min-height: 58px; background: var(--paper); border: 1px solid transparent; border-radius: 10px; padding: 4px 2px; display: grid; align-content: start; justify-items: center; gap: 2px; cursor: pointer; font-variant-numeric: tabular-nums; }
+.cal button.out { background: transparent; color: var(--muted); }
+.cal button.today { border-color: var(--rose); }
+.cal button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.cal .n { font-size: 12px; font-weight: 700; color: var(--rose); }
+.cal button[aria-pressed="true"] .n { color: #f3b9cd; }
+.cal .dots { display: flex; gap: 3px; height: 6px; }
+.cal .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--rose); }
+.cal button[aria-pressed="true"] .dots i { background: #f3b9cd; }
+
+.bars { display: grid; gap: 10px; margin-top: 12px; }
+.brow { display: grid; grid-template-columns: 92px 1fr auto; gap: 10px; align-items: center; font-size: 15px; }
+.brow .track { height: 14px; background: var(--paper); border-radius: 7px; overflow: hidden; }
+.brow .fill { height: 100%; background: var(--rose); border-radius: 7px; }
+.brow .fill.ink { background: var(--ink); }
+.brow span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+svg.chart { width: 100%; height: auto; display: block; margin-top: 10px; }
+.chart text { font-size: 13px; fill: var(--muted); font-family: var(--font-body); }
+.chart .grid { stroke: var(--line); stroke-width: 1; }
+.chart .bar { fill: var(--rose); }
+.chart .bar.today { fill: var(--ink); }
+.chart .val { fill: var(--ink); font-weight: 700; }
+.months { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; align-items: end; height: 150px; margin-top: 12px; }
+.months div { display: grid; grid-template-rows: 1fr auto auto; height: 100%; text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; }
+.months i { align-self: end; background: var(--line); border-radius: 6px 6px 0 0; display: block; }
+.months div.cur i { background: var(--rose); }
+.months b { font-size: 12px; margin-top: 4px; }
+
+.row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.row:first-child { border-top: 0; }
+.row button.link { background: none; border: 0; text-align: left; padding: 0; cursor: pointer; }
+.row small { display: block; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.filters button { border: 1px solid var(--line); background: var(--surface); border-radius: 99px; padding: 0 16px; min-height: 44px; cursor: pointer; }
+.filters button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.search { width: 100%; min-height: 48px; border: 1.5px solid var(--line); border-radius: 12px; padding: 0 14px; background: var(--surface); }
+
+.msg { background: var(--paper); border-radius: 10px; padding: 10px 12px; font-size: 14px; margin: 8px 0; white-space: pre-wrap; color: var(--muted); }
+.fu { padding: 14px 0; border-top: 1px solid var(--line); }
+.fu:first-of-type { border-top: 0; }
+.fu .acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.note { font-size: 14px; color: var(--muted); background: var(--rose-soft); border-radius: 12px; padding: 12px 14px; }
+
+.overlay { position: fixed; inset: 0; z-index: 50; background: rgba(43,34,48,.5); display: grid; place-items: end center; }
+.sheet { width: 100%; max-width: 520px; max-height: 92dvh; max-height: 92vh; overflow-y: auto; overscroll-behavior: contain; background: var(--surface); border-radius: 20px 20px 0 0; padding: 22px 16px calc(16px + env(safe-area-inset-bottom)); display: grid; gap: 14px; }
+.field { display: grid; gap: 6px; }
+.field label, .field .lbl { font-size: 14px; color: var(--muted); font-weight: 500; }
+.field input, .field select, .field textarea { min-height: 48px; border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 12px; background: var(--surface); width: 100%; }
+.field textarea { min-height: 80px; resize: vertical; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.seg { display: flex; flex-wrap: wrap; gap: 8px; }
+.seg label { position: relative; }
+.seg input { position: absolute; opacity: 0; inset: 0; }
+.seg span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1.5px solid var(--line); border-radius: 10px; cursor: pointer; font-size: 15px; color: var(--ink); }
+.seg input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; }
+.seg input:focus-visible + span { outline: 3px solid var(--rose); outline-offset: 2px; }
+.hint { font-size: 14px; border-radius: 10px; padding: 8px 12px; background: var(--rose-soft); }
+.hint.warn { background: var(--warn-soft); color: var(--warn); }
+.hint:empty { display: none; }
+.sheet .acts { display: flex; gap: 10px; flex-wrap: wrap; position: sticky; bottom: calc(-16px - env(safe-area-inset-bottom)); background: var(--surface); padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); margin-bottom: calc(-16px - env(safe-area-inset-bottom)); }
+.sheet .acts .solid { flex: 1; }
+.toast { position: fixed; left: 50%; bottom: calc(100px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: #fff; padding: 12px 20px; border-radius: 12px; z-index: 60; font-size: 15px; max-width: 90vw; }
+.exp { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; margin-top: 12px; }
+.exp .full { grid-column: 1 / -1; }
+.hdr-r { display: flex; gap: 8px; align-items: center; }
+.gear { background: var(--surface); border: 1px solid var(--line); border-radius: 99px; min-height: 36px; padding: 0 14px; font-size: 14px; cursor: pointer; }
+.tl { display: grid; gap: 6px; margin-top: 12px; }
+.tl-row { display: grid; grid-template-columns: 38px 1fr; gap: 8px; align-items: start; }
+.tl-h { font-size: 14px; color: var(--muted); padding-top: 14px; font-variant-numeric: tabular-nums; }
+.tl-c { display: grid; gap: 6px; min-width: 0; }
+.slot { width: 100%; min-height: 48px; border-radius: 12px; display: flex; align-items: center; padding: 0 14px; font-size: 15px; }
+.slot.free { border: 1.5px dashed var(--line); background: transparent; color: var(--muted); cursor: pointer; text-align: left; }
+.slot.busy { background: var(--paper); color: var(--muted); border: 1px solid var(--line); }
+.zero { text-align: center; padding: 26px 12px; background: var(--paper); border-radius: 14px; margin-top: 12px; }
+.zero b { display: block; font-family: var(--font-display); font-size: 22px; margin-bottom: 4px; }
+.zero .btn { margin-top: 12px; }
+.install { background: var(--ink); color: #f5eef2; border-radius: 16px; padding: 18px 16px; }
+.install b { font-family: var(--font-display); font-size: 19px; }
+.install ol { margin: 10px 0; padding-left: 22px; display: grid; gap: 4px; }
+.install small { color: #d9ccd3; display: block; }
+@media (prefers-reduced-motion: no-preference) { .sheet { animation: up .18s ease-out; } @keyframes up { from { transform: translateY(24px); opacity: .6; } } }
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="brand">써니뷰티<small>가게 관리</small></div><div class="hdr-r"><span class="chip" id="status">확인 중</span><button type="button" class="gear" data-act="settings">설정</button></div></div></header>
+<nav aria-label="메뉴"><div class="in" id="nav"></div></nav>
+<main class="wrap" id="view"></main>
+<div id="modal"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// ===== 가게 설정 (여기만 고치면 문구와 기본 가격이 바뀝니다) =====
+var HOURS = { open: 10, close: 20 }; // 시간표에 보이는 영업시간
+var SHOP = { name: '써니뷰티', phone: '010-0000-0000', reviewUrl: 'https://map.naver.com/', reviewPerk: '다음 방문 때 3,000원 할인' };
+var SERVICES = [
+  { id: 'lash-basic', cat: '속눈썹', name: '기본 연장', min: 90, price: 60000 },
+  { id: 'lash-vol', cat: '속눈썹', name: '볼륨 연장', min: 120, price: 80000 },
+  { id: 'lash-touch', cat: '속눈썹', name: '리터치', min: 60, price: 40000 },
+  { id: 'lash-perm', cat: '속눈썹', name: '속눈썹 펌', min: 60, price: 45000 },
+  { id: 'mas-face', cat: '마사지', name: '얼굴 관리', min: 60, price: 70000 },
+  { id: 'mas-shoulder', cat: '마사지', name: '어깨·목', min: 40, price: 50000 },
+  { id: 'mas-body', cat: '마사지', name: '전신', min: 90, price: 100000 },
+  { id: 'wax-arm', cat: '왁싱', name: '겨드랑이', min: 20, price: 20000 },
+  { id: 'wax-limb', cat: '왁싱', name: '팔/다리', min: 40, price: 40000 },
+  { id: 'wax-brazil', cat: '왁싱', name: '브라질리언', min: 50, price: 60000 }
+];
+var CYCLE = { '속눈썹': 21, '마사지': 28, '왁싱': 28 }; // 재방문 안내를 띄우는 기준 일수
+var DORMANT_DAYS = 60;
+var SOURCES = ['지인 소개', '네이버', '당근', '인스타', '지나가다', '기타'];
+var PAYS = ['카드', '현금', '계좌이체', '네이버페이'];
+var DOW = ['일', '월', '화', '수', '목', '금', '토'];
+var EXP_CATS = ['재료비', '월세', '광고비', '공과금', '기타'];
+
+// ===== 유틸 =====
+var $ = function (s) { return document.querySelector(s); };
+var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+var pad = function (n) { return String(n).padStart(2, '0'); };
+var ymd = function (d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+var parse = function (s) { var p = s.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); };
+var TODAY = function () { return ymd(new Date()); };
+var addDays = function (s, n) { var d = parse(s); d.setDate(d.getDate() + n); return ymd(d); };
+var diffDays = function (a, b) { return Math.round((parse(a) - parse(b)) / 864e5); };
+var won = function (n) { return Math.round(n).toLocaleString('ko-KR') + '원'; };
+var man = function (n) { var v = n / 10000; return (Math.abs(v - Math.round(v)) < 0.05 ? Math.round(v) : v.toFixed(1)) + '만'; };
+var toMin = function (t) { var p = t.split(':').map(Number); return p[0] * 60 + p[1]; };
+var fmtMin = function (m) { return pad(Math.floor(m / 60) % 24) + ':' + pad(m % 60); };
+var uid = function () { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); };
+var cmpAppt = function (a, b) { return (a.date + a.time).localeCompare(b.date + b.time); };
+var mdw = function (s) { var d = parse(s); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + DOW[d.getDay()] + '요일'; };
+var ago = function (days) { if (days <= 0) return '오늘'; if (days < 14) return days + '일 전'; if (days < 60) return Math.round(days / 7) + '주 전'; return Math.round(days / 30) + '개월 전'; };
+
+// ===== 저장소 (로그인 되어 있으면 서버에 저장, 아니면 이 기기에만 저장) =====
+var S = { customers: {}, appts: {}, expenses: {} };
+var COLLS = ['customers', 'appts', 'expenses'];
+var Store = { mode: 'pending', db: null, got: {} };
+var LS = 'beauty-shop-v1';
+function localLoad() { try { var r = JSON.parse(localStorage.getItem(LS) || 'null'); if (r) COLLS.forEach(function (c) { S[c] = r[c] || {}; }); } catch (e) {} }
+function localSave() { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} }
+async function put(coll, obj) {
+  S[coll][obj.id] = obj;
+  if (Store.mode === 'cloud') { try { await Store.db.collection(coll).doc(obj.id).set(obj); } catch (e) { toast('저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.'); } }
+  else localSave();
+}
+async function del(coll, id) {
+  delete S[coll][id];
+  if (Store.mode === 'cloud') { try { await Store.db.collection(coll).doc(id).delete(); } catch (e) { toast('삭제하지 못했어요.'); } }
+  else localSave();
+}
+async function initStore() {
+  var db = null;
+  try {
+    if (window.claude && window.claude.use) {
+      db = await Promise.race([window.claude.use('db'), new Promise(function (r) { setTimeout(function () { r(null); }, 10000); })]);
+    }
+  } catch (e) { db = null; }
+  if (!db) { Store.mode = 'local'; localLoad(); render(); return; }
+  Store.db = db;
+  var timer = setTimeout(function () { if (Store.mode === 'pending') { Store.mode = 'local'; localLoad(); render(); } }, 10000);
+  COLLS.forEach(function (c) {
+    try {
+      db.collection(c).onSnapshot(function (snap) {
+        clearTimeout(timer);
+        var m = {};
+        snap.docs.forEach(function (d) { var x = d.data(); m[x.id || d.id] = x; });
+        S[c] = m; Store.mode = 'cloud'; render();
+      }, function () { Store.mode = 'local'; localLoad(); render(); });
+    } catch (e) { Store.mode = 'local'; localLoad(); render(); }
+  });
+}
+
+// ===== 계산 =====
+var UI = { tab: 'today', cal: TODAY().slice(0, 7), sel: TODAY(), rev: TODAY().slice(0, 7), filter: 'all', q: '' };
+function derive() {
+  var info = {}, t = TODAY();
+  Object.values(S.customers).forEach(function (c) { info[c.id] = { visits: [], spent: 0, last: null, first: null, lastCat: '', lastSvc: '', future: null }; });
+  Object.values(S.appts).sort(cmpAppt).forEach(function (a) {
+    var i = info[a.cid]; if (!i) return;
+    if (a.status === '완료') { i.visits.push(a); i.spent += a.price || 0; i.last = a.date; i.lastCat = a.cat; i.lastSvc = a.svc; if (!i.first) i.first = a.date; }
+    else if (a.status === '예약' && a.date >= t && (!i.future || a.date < i.future)) i.future = a.date;
+  });
+  return info;
+}
+function tagOf(i) {
+  var t = TODAY();
+  if (i.last && diffDays(t, i.last) >= DORMANT_DAYS && !i.future) return { k: 'dormant', t: '휴면' };
+  if (i.visits.length >= 3) return { k: 'regular', t: '단골' };
+  if (i.visits.length <= 1) return { k: 'new', t: '신규' };
+  return { k: 'normal', t: '재방문' };
+}
+function followups(info) {
+  var t = TODAY(), due = [], dormant = [], reviews = [];
+  Object.values(S.customers).forEach(function (c) {
+    var i = info[c.id]; if (!i.last || i.future) return;
+    if (c.contacted && diffDays(t, c.contacted) < 14) return;
+    var days = diffDays(t, i.last);
+    if (days >= DORMANT_DAYS) dormant.push({ c: c, i: i, days: days });
+    else { var cy = CYCLE[i.lastCat] || 28; if (days >= cy) due.push({ c: c, i: i, days: days, cy: cy }); }
+  });
+  Object.values(S.appts).forEach(function (a) {
+    if (a.status === '완료' && !a.reviewAsked && S.customers[a.cid] && diffDays(t, a.date) <= 7 && diffDays(t, a.date) >= 0) reviews.push(a);
+  });
+  var confirms = Object.values(S.appts).filter(function (a) { return a.status === '예약' && a.date === addDays(t, 1) && !a.confirmed && S.customers[a.cid]; }).sort(cmpAppt);
+  due.sort(function (a, b) { return b.days - a.days; }); dormant.sort(function (a, b) { return a.days - b.days; });
+  reviews.sort(cmpAppt).reverse();
+  return { due: due, dormant: dormant, reviews: reviews, confirms: confirms, count: due.length + dormant.length + reviews.length + confirms.length };
+}
+function monthSales(ym, uptoDay) {
+  var sum = 0, byDay = {}, list = [];
+  Object.values(S.appts).forEach(function (a) {
+    if (a.status !== '완료' || a.date.slice(0, 7) !== ym) return;
+    if (uptoDay && Number(a.date.slice(8)) > uptoDay) return;
+    sum += a.price || 0; byDay[Number(a.date.slice(8))] = (byDay[Number(a.date.slice(8))] || 0) + (a.price || 0); list.push(a);
+  });
+  return { sum: sum, byDay: byDay, list: list };
+}
+function monthExp(ym) { return Object.values(S.expenses).filter(function (e) { return e.date.slice(0, 7) === ym; }).sort(function (a, b) { return b.date.localeCompare(a.date); }); }
+function shiftMonth(ym, n) { var p = ym.split('-').map(Number); var d = new Date(p[0], p[1] - 1 + n, 1); return d.getFullYear() + '-' + pad(d.getMonth() + 1); }
+function toast(m) { var t = $('#toast'); t.innerHTML = '<div class="toast">' + esc(m) + '</div>'; clearTimeout(toast.h); toast.h = setTimeout(function () { t.innerHTML = ''; }, 2600); }
+
+
+function dayTimeline(date, info, emptyText) {
+  var all = Object.values(S.appts).filter(function (a) { return a.date === date; }).sort(cmpAppt);
+  var live = all.filter(function (a) { return a.status === '예약' || a.status === '완료'; });
+  var off = all.filter(function (a) { return a.status === '취소' || a.status === '노쇼'; });
+  var offHtml = off.length ? '<h3 style="margin-top:18px;font-size:16px">취소·노쇼</h3><div class="list">' + off.map(function (a) { return apptRow(a, info); }).join('') + '</div>' : '';
+  if (!live.length) return '<div class="zero"><b>' + (emptyText || '예약 없음') + '</b><small>하루 종일 비어 있어요.</small><br><button type="button" class="btn solid" data-act="addAppt" data-date="' + date + '">+ 예약 추가</button></div>' + offHtml;
+  var lo = HOURS.open, hi = HOURS.close;
+  live.forEach(function (a) { var m = toMin(a.time); lo = Math.min(lo, Math.floor(m / 60)); hi = Math.max(hi, Math.ceil((m + (a.min || 0)) / 60)); });
+  var rows = '';
+  for (var h = lo; h < hi; h++) {
+    var st = h * 60, en = st + 60;
+    var starts = live.filter(function (a) { var m = toMin(a.time); return m >= st && m < en; });
+    var cover = live.filter(function (a) { var m = toMin(a.time); return m < st && m + (a.min || 0) > st; });
+    var inner = starts.length ? starts.map(function (a) { return apptRow(a, info); }).join('')
+      : cover.length ? '<div class="slot busy">' + esc(cover[0].name) + ' 시술 중</div>'
+      : '<button type="button" class="slot free" data-act="addAppt" data-date="' + date + '" data-time="' + pad(h) + ':00">비어 있음 · 눌러서 예약</button>';
+    rows += '<div class="tl-row"><span class="tl-h">' + h + '시</span><div class="tl-c">' + inner + '</div></div>';
+  }
+  return '<div class="tl">' + rows + '</div>' + offHtml;
+}
+function installBanner() {
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  var standalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  if (!ios || standalone || Store.mode === 'cloud') return '';
+  return '<div class="install"><b>먼저 홈 화면에 추가해 주세요</b><ol><li>화면 아래 가운데 공유 버튼(네모에 위쪽 화살표)을 눌러요</li><li>"홈 화면에 추가"를 눌러요</li><li>홈 화면의 써니뷰티 아이콘으로 열어서 쓰세요</li></ol><small>이 화면(사파리)에서 입력한 내용은 아이콘으로 열면 보이지 않아요.</small></div>';
+}
+var BK = 'beauty-shop-backup-at';
+function lastBackup() { try { return localStorage.getItem(BK) || ''; } catch (e) { return ''; } }
+function setBackedUp() { try { localStorage.setItem(BK, TODAY()); } catch (e) {} }
+function backupNote() {
+  if (Store.mode !== 'local' || Object.keys(S.appts).length < 5) return '';
+  var b = lastBackup(), d = b ? diffDays(TODAY(), b) : null;
+  if (b && d < 14) return '';
+  return '<div class="note">' + (b ? '백업한 지 ' + d + '일이 지났어요.' : '아직 백업한 적이 없어요.') + ' 폰을 바꾸거나 고장 나도 기록이 남도록 가끔 백업하세요. <button type="button" class="btn sm" data-act="settings" style="margin-top:8px">백업하러 가기</button></div>';
+}
+function backupText() { return JSON.stringify({ app: 'sunny-beauty-backup', v: 1, at: new Date().toISOString(), customers: S.customers, appts: S.appts, expenses: S.expenses }); }
+function icsText(a) {
+  var q = function (t) { return String(t || '').replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\n/g, '\\n'); };
+  var d = a.date.replace(/-/g, ''), endM = toMin(a.time) + (a.min || 60);
+  var stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Sunny Beauty//KO', 'BEGIN:VEVENT', 'UID:' + a.id + '@sunnybeauty', 'DTSTAMP:' + stamp,
+    'DTSTART:' + d + 'T' + a.time.replace(':', '') + '00', 'DTEND:' + d + 'T' + pad(Math.floor(endM / 60) % 24) + pad(endM % 60) + '00',
+    'SUMMARY:' + q(a.name + ' ' + a.svc), 'DESCRIPTION:' + q(a.memo || ''),
+    'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + q('예약 1시간 전 ' + a.name), 'TRIGGER:-PT1H', 'END:VALARM',
+    'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + q('내일 예약 ' + a.name), 'TRIGGER:-P1D', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+}
+function openSettings() {
+  var b = lastBackup(), samples = Object.values(S.customers).some(function (x) { return x.sample; });
+  openModal('<h2>설정</h2>' +
+    '<div class="field"><span class="lbl">데이터 백업 · 마지막 ' + (b ? b : '없음') + '</span><small>백업을 카톡 "나와의 채팅"이나 메모 앱에 보내 두세요. 폰이 바뀌어도 복원할 수 있어요.</small><button type="button" class="btn solid" data-act="backupShare">백업 보내기</button><button type="button" class="btn" data-act="backupCopy">백업 복사하기</button></div>' +
+    (Store.mode === 'local' ? '<div class="field"><label for="restore-text">복원하기</label><small>백업한 내용을 아래에 붙여 넣으면 지금 기록을 모두 바꿔요.</small><textarea id="restore-text" placeholder="여기에 붙여 넣기"></textarea><button type="button" class="btn" data-act="restore">복원하기</button></div>' : '') +
+    (samples ? '<div class="field"><span class="lbl">예시 데이터가 섞여 있어요</span><button type="button" class="btn" data-act="clearSample">예시 데이터 모두 지우기</button></div>' : '') +
+    '<div class="acts"><button type="button" class="btn ghost" data-act="closeModal" style="flex:1">닫기</button></div>');
+}
+async function doBackup(share) {
+  var txt = backupText();
+  if (share && navigator.share) { try { await navigator.share({ title: '써니뷰티 백업', text: txt }); setBackedUp(); toast('백업을 보냈어요.'); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(txt); setBackedUp(); toast('복사했어요. 카톡이나 메모에 붙여 넣어 두세요.'); } catch (e) { toast('복사가 안 돼요. 다시 눌러 주세요.'); }
+}
+async function doRestore(btn) {
+  var raw = val('restore-text').trim(), o;
+  try { o = JSON.parse(raw); } catch (e) { toast('백업 내용이 맞지 않아요. 처음부터 끝까지 붙여 넣어 주세요.'); return; }
+  if (!o || o.app !== 'sunny-beauty-backup' || !o.customers || !o.appts) { toast('써니뷰티 백업이 아니에요.'); return; }
+  if (!btn.dataset.sure) { btn.dataset.sure = '1'; btn.textContent = '정말 바꿀까요? 한 번 더 누르세요'; return; }
+  S.customers = o.customers || {}; S.appts = o.appts || {}; S.expenses = o.expenses || {}; localSave(); closeModal(); render(); toast('복원했어요.');
+}
+
+// ===== 화면 =====
+var MSG = {};
+var ICON = {
+  today: '<path d="M4 5h16v15H4z M4 10h16 M9 3v4 M15 3v4"/><path d="M9 15l2 2 4-4"/>',
+  cal: '<path d="M4 5h16v15H4z M4 10h16 M9 3v4 M15 3v4"/>',
+  rev: '<path d="M4 20V10 M10 20V4 M16 20v-7 M22 20H2"/>',
+  cust: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+  msg: '<path d="M4 5h16v11H9l-5 4z"/>'
+};
+function renderNav(n) {
+  var tabs = [['today', '오늘', ICON.today], ['cal', '일정', ICON.cal], ['rev', '매출', ICON.rev], ['cust', '손님', ICON.cust], ['msg', '연락', ICON.msg]];
+  $('#nav').innerHTML = tabs.map(function (t) {
+    return '<button type="button" data-act="tab" data-tab="' + t[0] + '"' + (UI.tab === t[0] ? ' aria-current="page"' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true">' + t[2] + '</svg>' + t[1] + (t[0] === 'msg' && n > 0 ? '<span class="badge" aria-label="할 일 ' + n + '건">' + n + '</span>' : '') + '</button>';
+  }).join('');
+}
+function render() {
+  var st = $('#status');
+  if (Store.mode === 'cloud') { st.className = 'chip'; st.textContent = '자동 저장 중'; st.title = '입력하면 바로 저장돼요'; }
+  else if (Store.mode === 'local') { st.className = 'chip local'; st.textContent = '이 폰에 저장'; st.title = '다른 기기에서는 보이지 않아요. 설정에서 백업하세요.'; }
+  else { st.className = 'chip local'; st.textContent = '연결 확인 중'; }
+  var info = derive(), fu = followups(info);
+  MSG = {};
+  var html = UI.tab === 'today' ? viewToday(info, fu) : UI.tab === 'cal' ? viewCal(info) : UI.tab === 'rev' ? viewRev(info) : UI.tab === 'cust' ? viewCust(info) : viewMsg(info, fu);
+  $('#view').innerHTML = html;
+  renderNav(fu.count);
+  if (UI.tab === 'cust') renderCustList(info);
+}
+
+function apptRow(a, info, opts) {
+  opts = opts || {};
+  var c = S.customers[a.cid], i = c && info[c.id], tg = i ? tagOf(i) : null;
+  var memo = c && c.memo ? '<span class="warn">메모: ' + esc(c.memo.length > 28 ? c.memo.slice(0, 28) + '…' : c.memo) + '</span>' : '';
+  return '<button type="button" class="appt s-' + esc(a.status) + '" data-act="editAppt" data-id="' + esc(a.id) + '">' +
+    '<span class="t"><b>' + esc(a.time) + '</b><small>~' + fmtMin(toMin(a.time) + (a.min || 0)) + '</small></span>' +
+    '<span class="m"><b>' + esc(a.name) + '</b>' + (tg ? '<span class="pill ' + tg.k + '">' + tg.t + '</span>' : '') + '<small>' + esc(a.svc) + ' · ' + (a.min || 0) + '분 · ' + won(a.price || 0) + '</small>' + memo + '</span>' +
+    '<span class="st">' + esc(a.status) + '</span></button>';
+}
+function emptyStart() {
+  if (Object.keys(S.customers).length || Object.keys(S.appts).length) return '';
+  return '<div class="card"><div class="empty"><b>아직 기록이 없어요</b><br>먼저 예약을 하나 넣어 보거나, 예시 데이터로 화면을 둘러보세요.<br><button type="button" class="btn solid" data-act="addAppt">예약 추가</button> <button type="button" class="btn" data-act="loadSample">예시 데이터 불러오기</button></div></div>';
+}
+function viewToday(info, fu) {
+  var t = TODAY(), now = new Date(), nowM = now.getHours() * 60 + now.getMinutes();
+  var todays = Object.values(S.appts).filter(function (a) { return a.date === t; }).sort(cmpAppt);
+  var live = todays.filter(function (a) { return a.status !== '취소'; });
+  var left = live.filter(function (a) { return a.status === '예약'; }).length;
+  var sales = monthSales(t.slice(0, 7)), todaySum = sales.byDay[Number(t.slice(8))] || 0;
+  var dayN = Number(t.slice(8)), prev = monthSales(shiftMonth(t.slice(0, 7), -1), dayN).sum;
+  var delta = prev > 0 ? Math.round((sales.sum - prev) / prev * 100) : null;
+  var tmr = Object.values(S.appts).filter(function (a) { return a.date === addDays(t, 1) && a.status === '예약'; }).sort(cmpAppt);
+  var h = emptyStart();
+  h += installBanner();
+  h += '<div><h2>' + mdw(t) + '</h2></div>';
+  h += '<div class="tiles">' +
+    '<div class="tile"><div class="k">오늘 예약</div><div class="v">' + live.length + '건</div><div class="d">남은 예약 ' + left + '건</div></div>' +
+    '<div class="tile"><div class="k">오늘 매출</div><div class="v">' + won(todaySum) + '</div><div class="d">완료한 시술 기준</div></div>' +
+    '<button type="button" class="tile" data-act="tab" data-tab="rev"><div class="k">이번 달 매출</div><div class="v">' + won(sales.sum) + '</div><div class="d">' + (delta == null ? '지난달 기록 없음' : '지난달 같은 날까지 <b class="' + (delta >= 0 ? 'up' : 'down') + '">' + (delta >= 0 ? '+' : '') + delta + '%</b>') + '</div></button>' +
+    '<button type="button" class="tile" data-act="tab" data-tab="msg"><div class="k">연락할 손님</div><div class="v">' + fu.count + '명</div><div class="d">후기·재방문 안내</div></button></div>';
+  h += backupNote();
+  h += '<div class="card"><div class="sec-h"><h3>오늘 시간표</h3><button type="button" class="btn sm solid" data-act="addAppt" data-date="' + t + '">+ 예약 추가</button></div>' + dayTimeline(t, info, '오늘 예약 없음') + '</div>';
+  if (tmr.length) h += '<div class="card"><h3>내일 예약 ' + tmr.length + '건</h3><div class="list">' + tmr.map(function (a) { return apptRow(a, info); }).join('') + '</div></div>';
+  return h;
+}
+
+function viewCal(info) {
+  var ym = UI.cal, p = ym.split('-').map(Number), first = new Date(p[0], p[1] - 1, 1), dim = new Date(p[0], p[1], 0).getDate();
+  var counts = {};
+  Object.values(S.appts).forEach(function (a) { if (a.status !== '취소') counts[a.date] = (counts[a.date] || 0) + 1; });
+  var cells = DOW.map(function (d) { return '<div class="dow">' + d + '</div>'; }).join('');
+  for (var k = 0; k < first.getDay(); k++) cells += '<button type="button" class="out" disabled aria-hidden="true"></button>';
+  var t = TODAY();
+  for (var d = 1; d <= dim; d++) {
+    var ds = ym + '-' + pad(d), n = counts[ds] || 0;
+    cells += '<button type="button" data-act="calDay" data-date="' + ds + '" aria-pressed="' + (UI.sel === ds) + '" class="' + (ds === t ? 'today' : '') + '" aria-label="' + (p[1]) + '월 ' + d + '일 예약 ' + n + '건"><span>' + d + '</span>' + (n ? '<span class="n">' + n + '건</span>' : '<span class="n">&nbsp;</span>') + '<span class="dots">' + '<i></i>'.repeat(Math.min(n, 3)) + '</span></button>';
+  }
+  var day = Object.values(S.appts).filter(function (a) { return a.date === UI.sel; }).sort(cmpAppt);
+  return '<div class="card"><div class="mhead"><button type="button" class="btn sm ghost" data-act="calPrev" aria-label="이전 달">‹</button><h2>' + p[0] + '년 ' + p[1] + '월</h2><button type="button" class="btn sm ghost" data-act="calNext" aria-label="다음 달">›</button></div><div class="cal">' + cells + '</div></div>' +
+    '<div class="card"><div class="sec-h"><h3>' + mdw(UI.sel) + '</h3><button type="button" class="btn sm solid" data-act="addAppt" data-date="' + UI.sel + '">+ 예약 추가</button></div>' +
+    dayTimeline(UI.sel, info, '이 날은 예약 없음') + '</div>';
+}
+
+function dailyChart(ym, byDay) {
+  var p = ym.split('-').map(Number), dim = new Date(p[0], p[1], 0).getDate();
+  var W = 420, H = 210, pl = 40, pr = 6, pt = 18, pb = 26, iw = W - pl - pr, ih = H - pt - pb;
+  var max = 0, maxD = 0; for (var d = 1; d <= dim; d++) if ((byDay[d] || 0) > max) { max = byDay[d]; maxD = d; }
+  var top = Math.max(100000, Math.ceil(max / 100000) * 100000), bw = iw / dim, s = '';
+  [0, 0.5, 1].forEach(function (f) { var y = pt + ih - ih * f; s += '<line class="grid" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y + '" y2="' + y + '"/><text x="' + (pl - 6) + '" y="' + (y + 4) + '" text-anchor="end">' + man(top * f) + '</text>'; });
+  var isCur = ym === TODAY().slice(0, 7), td = Number(TODAY().slice(8));
+  for (d = 1; d <= dim; d++) {
+    var v = byDay[d] || 0, bh = ih * v / top, x = pl + (d - 1) * bw + bw * 0.15;
+    if (v > 0) s += '<rect class="bar' + (isCur && d === td ? ' today' : '') + '" x="' + x + '" y="' + (pt + ih - bh) + '" width="' + bw * 0.7 + '" height="' + bh + '" rx="2"/>';
+    if (d === 1 || d % 5 === 0) s += '<text x="' + (pl + (d - 0.5) * bw) + '" y="' + (H - 8) + '" text-anchor="middle">' + d + '</text>';
+  }
+  if (max > 0) s += '<text class="val" x="' + Math.min(Math.max(pl + (maxD - 0.5) * bw, pl + 14), W - 20) + '" y="' + (pt + ih - ih * max / top - 4) + '" text-anchor="middle">' + man(max) + '</text>';
+  return '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="일별 매출 막대그래프">' + s + '</svg>';
+}
+function brow(label, v, max, txt, ink) { return '<div class="brow"><span>' + esc(label) + '</span><span class="track"><span class="fill' + (ink ? ' ink' : '') + '" style="display:block;width:' + (max ? Math.max(v / max * 100, v > 0 ? 3 : 0) : 0) + '%"></span></span><span>' + esc(txt) + '</span></div>'; }
+function viewRev(info) {
+  var ym = UI.rev, p = ym.split('-').map(Number), m = monthSales(ym), ex = monthExp(ym);
+  var expSum = ex.reduce(function (s, e) { return s + e.amount; }, 0), prev = monthSales(shiftMonth(ym, -1)).sum;
+  var cnt = m.list.length, avg = cnt ? m.sum / cnt : 0;
+  var cats = {}, pays = {}, firsts = 0, firstSum = 0;
+  m.list.forEach(function (a) {
+    cats[a.cat] = (cats[a.cat] || 0) + a.price; pays[a.pay || '미기록'] = (pays[a.pay || '미기록'] || 0) + a.price;
+    var i = info[a.cid]; if (i && i.first === a.date) { firsts++; firstSum += a.price; }
+  });
+  var h = '<div class="card"><div class="mhead"><button type="button" class="btn sm ghost" data-act="revPrev" aria-label="이전 달">‹</button><h2>' + p[0] + '년 ' + p[1] + '월</h2><button type="button" class="btn sm ghost" data-act="revNext" aria-label="다음 달">›</button></div></div>';
+  h += '<div class="tiles"><div class="tile"><div class="k">매출</div><div class="v">' + won(m.sum) + '</div><div class="d">' + (prev > 0 ? '지난달 대비 <b class="' + (m.sum >= prev ? 'up' : 'down') + '">' + (m.sum >= prev ? '+' : '') + Math.round((m.sum - prev) / prev * 100) + '%</b>' : '지난달 기록 없음') + '</div></div>' +
+    '<div class="tile"><div class="k">지출</div><div class="v">' + won(expSum) + '</div><div class="d">아래에서 입력</div></div>' +
+    '<div class="tile"><div class="k">남는 돈</div><div class="v ' + (m.sum - expSum < 0 ? 'down' : '') + '">' + won(m.sum - expSum) + '</div><div class="d">매출 − 지출</div></div>' +
+    '<div class="tile"><div class="k">시술 ' + cnt + '건</div><div class="v">' + won(avg) + '</div><div class="d">건당 평균</div></div></div>';
+  h += '<div class="card"><h3>날짜별 매출</h3>' + (cnt ? dailyChart(ym, m.byDay) : '<div class="empty">이 달에 완료한 시술이 없어요.<br>예약을 "완료"로 바꾸면 여기에 쌓여요.</div>') + '</div>';
+  // 최근 6개월
+  var mm = [], mx = 0; for (var k = 5; k >= 0; k--) { var key = shiftMonth(ym, -k), s = monthSales(key).sum; mm.push({ key: key, s: s }); if (s > mx) mx = s; }
+  h += '<div class="card"><h3>최근 6개월 매출</h3><div class="months">' + mm.map(function (x) { return '<div class="' + (x.key === ym ? 'cur' : '') + '"><i style="height:' + (mx ? Math.max(x.s / mx * 100, x.s > 0 ? 4 : 0) : 0) + '%"></i><b>' + (x.s ? man(x.s) : '-') + '</b><span>' + Number(x.key.slice(5)) + '월</span></div>'; }).join('') + '</div></div>';
+  // 시술별/결제수단
+  var cmax = Math.max.apply(null, Object.values(cats).concat([0]));
+  h += '<div class="card"><h3>어떤 시술이 돈이 되나요</h3><div class="bars">' + (Object.keys(cats).length ? Object.keys(cats).sort(function (a, b) { return cats[b] - cats[a]; }).map(function (k) { return brow(k, cats[k], cmax, man(cats[k]) + ' (' + Math.round(cats[k] / m.sum * 100) + '%)'); }).join('') : '<div class="empty">기록이 없어요.</div>') + '</div></div>';
+  // 신규 손님 유입 경로
+  var srcs = {}; var newCnt = 0;
+  Object.values(S.customers).forEach(function (c) { if ((c.created || '').slice(0, 7) === ym) { srcs[c.source || '기타'] = (srcs[c.source || '기타'] || 0) + 1; newCnt++; } });
+  var smax = Math.max.apply(null, Object.values(srcs).concat([0]));
+  h += '<div class="card"><h3>새 손님은 어디서 왔나요</h3><small>이번 달 처음 등록한 손님 ' + newCnt + '명, 첫 방문 매출 ' + won(firstSum) + '. 많이 오는 곳에 홍보를 더 쓰세요.</small><div class="bars">' + (newCnt ? Object.keys(srcs).sort(function (a, b) { return srcs[b] - srcs[a]; }).map(function (k) { return brow(k, srcs[k], smax, srcs[k] + '명', true); }).join('') : '<div class="empty">이번 달 새 손님이 없어요.</div>') + '</div></div>';
+  var pmax = Math.max.apply(null, Object.values(pays).concat([0]));
+  if (cnt) h += '<div class="card"><h3>결제 수단</h3><div class="bars">' + Object.keys(pays).sort(function (a, b) { return pays[b] - pays[a]; }).map(function (k) { return brow(k, pays[k], pmax, man(pays[k]), true); }).join('') + '</div></div>';
+  // 지출
+  h += '<div class="card"><div class="sec-h"><h3>지출 기록</h3><small>' + won(expSum) + '</small></div>' +
+    (ex.length ? '<div class="list" style="gap:0">' + ex.map(function (e) { return '<div class="row"><div><b>' + esc(e.cat) + '</b> ' + won(e.amount) + '<small>' + esc(e.date.slice(5).replace('-', '월 ')) + '일' + (e.memo ? ' · ' + esc(e.memo) : '') + '</small></div><button type="button" class="btn sm ghost" data-act="delExpense" data-id="' + esc(e.id) + '" aria-label="지출 삭제">삭제</button></div>'; }).join('') + '</div>' : '') +
+    '<div class="exp"><div class="field"><label for="ex-date">날짜</label><input type="date" id="ex-date" value="' + (ym === TODAY().slice(0, 7) ? TODAY() : ym + '-01') + '"></div>' +
+    '<div class="field"><label for="ex-cat">종류</label><select id="ex-cat">' + EXP_CATS.map(function (c) { return '<option>' + c + '</option>'; }).join('') + '</select></div>' +
+    '<div class="field"><label for="ex-amt">금액(원)</label><input type="number" inputmode="numeric" id="ex-amt" min="0" step="1000" placeholder="예: 50000"></div>' +
+    '<div class="field"><label for="ex-memo">메모</label><input type="text" id="ex-memo" placeholder="선택"></div>' +
+    '<button type="button" class="btn solid full" data-act="addExpense">지출 추가</button></div></div>';
+  return h;
+}
+
+function viewCust(info) {
+  var all = Object.values(S.customers), c = { all: all.length, regular: 0, new: 0, dormant: 0 };
+  all.forEach(function (x) { var k = tagOf(info[x.id]).k; if (c[k] !== undefined) c[k]++; });
+  var F = [['all', '전체'], ['regular', '단골'], ['new', '신규'], ['dormant', '휴면']];
+  return '<div class="card"><div class="sec-h"><h3>손님 ' + all.length + '명</h3><button type="button" class="btn sm solid" data-act="addCust">+ 손님 등록</button></div>' +
+    '<div class="filters" role="group" aria-label="분류">' + F.map(function (f) { return '<button type="button" data-act="filter" data-f="' + f[0] + '" aria-pressed="' + (UI.filter === f[0]) + '">' + f[1] + ' ' + c[f[0]] + '</button>'; }).join('') + '</div>' +
+    '<label class="lbl" for="q" style="position:absolute;left:-9999px">손님 검색</label><input class="search" id="q" type="search" placeholder="이름이나 전화번호로 찾기" value="' + esc(UI.q) + '" autocomplete="off"><div id="custList"></div></div>' + emptyStart() + (all.some(function (x) { return x.sample; }) ? '<div class="note">지금 보이는 데이터는 예시가 섞여 있어요. 실제로 쓰기 전에 지우세요. <button type="button" class="btn sm" data-act="clearSample" style="margin-top:8px">예시 데이터 모두 지우기</button></div>' : '');
+}
+function renderCustList(info) {
+  var q = UI.q.trim().toLowerCase(), t = TODAY();
+  var list = Object.values(S.customers).filter(function (c) {
+    var k = tagOf(info[c.id]).k;
+    return (UI.filter === 'all' || k === UI.filter) && (!q || (c.name || '').toLowerCase().indexOf(q) >= 0 || (c.phone || '').replace(/-/g, '').indexOf(q.replace(/-/g, '')) >= 0);
+  }).sort(function (a, b) { var x = info[a.id].last || '', y = info[b.id].last || ''; return y.localeCompare(x) || a.name.localeCompare(b.name); });
+  $('#custList').innerHTML = list.length ? list.map(function (c) {
+    var i = info[c.id], tg = tagOf(i);
+    return '<div class="row"><button type="button" class="link" data-act="editCust" data-id="' + esc(c.id) + '"><b>' + esc(c.name) + '</b><span class="pill ' + tg.k + '">' + tg.t + '</span><small>' + (i.last ? '마지막 ' + ago(diffDays(t, i.last)) + ' · ' : '') + i.visits.length + '회 · 누적 ' + man(i.spent) + (c.phone ? ' · ' + esc(c.phone) : '') + '</small></button><button type="button" class="btn sm" data-act="addAppt" data-cid="' + esc(c.id) + '" aria-label="' + esc(c.name) + ' 예약 추가">예약</button></div>';
+  }).join('') : '<div class="empty">조건에 맞는 손님이 없어요.</div>';
+}
+
+function msgBlock(key, text, phone, kind, id, doneLabel) {
+  MSG[key] = text;
+  return '<div class="msg">' + esc(text) + '</div><div class="acts"><button type="button" class="btn sm solid" data-act="copyMsg" data-key="' + esc(key) + '">문구 복사</button><button type="button" class="btn sm" data-act="markSent" data-kind="' + kind + '" data-id="' + esc(id) + '">' + doneLabel + '</button>' + (phone ? '<small style="align-self:center">' + esc(phone) + '</small>' : '') + '</div>';
+}
+function viewMsg(info, fu) {
+  var h = '<div class="note">복사한 문구를 문자나 카카오톡에 붙여 넣어 보내세요. 보낸 뒤 "보냈어요"를 누르면 목록에서 사라져요.</div>';
+  h += '<div class="card"><h3>내일 예약 확인 ' + fu.confirms.length + '명</h3><small>하루 전에 확인 문자를 보내면 깜빡하고 안 오는 일이 줄어요.</small>';
+  h += fu.confirms.length ? fu.confirms.map(function (a) {
+    var c = S.customers[a.cid], text = c.name + '님, 내일 ' + a.time + ' ' + a.svc + ' 예약 확인드려요. 변경이 필요하시면 편하게 연락 주세요. ' + SHOP.name + ' ' + SHOP.phone;
+    return '<div class="fu"><b>' + esc(c.name) + '</b> <small>' + esc(a.time) + ' · ' + esc(a.svc) + '</small>' + msgBlock('c' + a.id, text, c.phone, 'confirm', a.id, '보냈어요') + '</div>';
+  }).join('') : '<div class="empty">내일 확인할 예약이 없어요.</div>';
+  h += '</div>';
+  h += '<div class="card"><h3>후기 부탁하기 ' + fu.reviews.length + '명</h3><small>최근 일주일 안에 시술받은 분들이에요. 시술 당일이나 다음 날 보내면 후기를 가장 잘 남겨요.</small>';
+  h += fu.reviews.length ? fu.reviews.map(function (a) {
+    var c = S.customers[a.cid];
+    var text = c.name + '님, 오늘 ' + a.svc + ' 어떠셨어요? 마음에 드셨다면 네이버에 짧은 후기 한 줄만 남겨 주세요. 후기를 남겨 주시면 ' + SHOP.reviewPerk + '. ' + SHOP.reviewUrl + ' - ' + SHOP.name;
+    return '<div class="fu"><b>' + esc(c.name) + '</b> <small>' + mdw(a.date) + ' ' + esc(a.svc) + '</small>' + msgBlock('r' + a.id, text, c.phone, 'review', a.id, '보냈어요') + '</div>';
+  }).join('') : '<div class="empty">보낼 분이 없어요.</div>';
+  h += '</div>';
+  h += '<div class="card"><h3>다시 올 때가 된 분 ' + fu.due.length + '명</h3><small>마지막 시술 후 기준 일수가 지났고, 잡힌 예약이 없는 분이에요.</small>';
+  h += fu.due.length ? fu.due.map(function (x) {
+    var text = x.c.name + '님, 안녕하세요 ' + SHOP.name + '입니다. 지난 ' + x.i.lastCat + ' 관리 후 ' + Math.max(1, Math.round(x.days / 7)) + '주가 지났어요. 편하신 날 알려 주시면 자리 잡아 드릴게요. 예약 문의 ' + SHOP.phone;
+    return '<div class="fu"><b>' + esc(x.c.name) + '</b><span class="pill ' + tagOf(x.i).k + '">' + tagOf(x.i).t + '</span> <small>' + esc(x.i.lastSvc) + ' · ' + x.days + '일 전 (기준 ' + x.cy + '일)</small>' + msgBlock('d' + x.c.id, text, x.c.phone, 'cust', x.c.id, '보냈어요') + '</div>';
+  }).join('') : '<div class="empty">지금은 없어요.</div>';
+  h += '</div>';
+  h += '<div class="card"><h3>오래 못 뵌 분 ' + fu.dormant.length + '명</h3><small>' + DORMANT_DAYS + '일 넘게 오지 않은 분이에요. 부담 없는 안부 문자가 효과가 좋아요.</small>';
+  h += fu.dormant.length ? fu.dormant.map(function (x) {
+    var text = x.c.name + '님, 오랜만이에요. 잘 지내시죠? ' + SHOP.name + '에서 다시 오시는 분께 작은 선물을 준비했어요. 편하실 때 연락 주세요. ' + SHOP.phone;
+    return '<div class="fu"><b>' + esc(x.c.name) + '</b> <small>' + esc(x.i.lastSvc) + ' · ' + ago(x.days) + '</small>' + msgBlock('z' + x.c.id, text, x.c.phone, 'cust', x.c.id, '보냈어요') + '</div>';
+  }).join('') : '<div class="empty">지금은 없어요.</div>';
+  h += '</div>';
+  // 소개 많이 한 분
+  var refs = {}; Object.values(S.customers).forEach(function (c) { if (c.referrer) refs[c.referrer] = (refs[c.referrer] || 0) + 1; });
+  var rk = Object.keys(refs).sort(function (a, b) { return refs[b] - refs[a]; });
+  h += '<div class="card"><h3>소개를 많이 해 주신 분</h3><small>이분들께 작은 선물이나 감사 인사를 드리면 다음 손님을 또 데려와요.</small><div class="bars">' + (rk.length ? rk.slice(0, 5).map(function (k) { return brow(k, refs[k], refs[rk[0]], refs[k] + '명', true); }).join('') : '<div class="empty">손님 등록 때 "소개한 분"을 적으면 여기에 모여요.</div>') + '</div></div>';
+  return h;
+}
+
+// ===== 창(모달) =====
+function openModal(html) {
+  $('#modal').innerHTML = '<div class="overlay" data-act="overlay"><div class="sheet" role="dialog" aria-modal="true">' + html + '</div></div>';
+  var f = $('#modal input:not([type=radio]), #modal select'); if (f && !('ontouchstart' in window)) f.focus();
+}
+function closeModal() { $('#modal').innerHTML = ''; }
+function seg(name, opts, cur) { return '<div class="seg">' + opts.map(function (o, i) { return '<label><input type="radio" name="' + name + '" value="' + esc(o) + '"' + (o === cur ? ' checked' : '') + '><span>' + esc(o) + '</span></label>'; }).join('') + '</div>'; }
+function val(id) { var e = document.getElementById(id); return e ? e.value : ''; }
+function radio(name) { var e = document.querySelector('input[name="' + name + '"]:checked'); return e ? e.value : ''; }
+
+function openAppt(id, pre) {
+  var a = id ? S.appts[id] : null; pre = pre || {};
+  var d = a || { date: pre.date || TODAY(), time: pre.time || '10:00', min: 60, price: 0, status: pre.status || '예약', pay: '카드', svcId: '', name: pre.name || '', memo: '' };
+  var opts = ['<option value="">시술 선택</option>'];
+  ['속눈썹', '마사지', '왁싱'].forEach(function (cat) { opts.push('<optgroup label="' + cat + '">' + SERVICES.filter(function (s) { return s.cat === cat; }).map(function (s) { return '<option value="' + s.id + '"' + (d.svcId === s.id ? ' selected' : '') + '>' + esc(s.name) + '</option>'; }).join('') + '</optgroup>'); });
+  var names = Object.values(S.customers).map(function (c) { return '<option value="' + esc(c.name) + '">'; }).join('');
+  openModal('<h2>' + (a ? '예약 보기·수정' : '예약 추가') + '</h2>' +
+    '<div class="two"><div class="field"><label for="ap-date">날짜</label><input type="date" id="ap-date" value="' + d.date + '"></div><div class="field"><label for="ap-time">시간</label><input type="time" id="ap-time" step="900" value="' + d.time + '"></div></div>' +
+    '<div class="field"><label for="ap-name">손님 이름</label><input id="ap-name" list="cust-list" autocomplete="off" value="' + esc(d.name) + '" placeholder="이름을 쓰면 등록된 손님이 나와요"><datalist id="cust-list">' + names + '</datalist></div>' +
+    '<div class="hint" id="ap-hint"></div>' +
+    '<div id="ap-new" style="display:none;gap:14px" class="field"><div class="two"><div class="field"><label for="ap-phone">전화번호</label><input id="ap-phone" type="tel" inputmode="tel" placeholder="010-0000-0000"></div><div class="field"><label for="ap-src">어떻게 알고 왔나요</label><select id="ap-src">' + SOURCES.map(function (s) { return '<option>' + s + '</option>'; }).join('') + '</select></div></div><div class="field"><label for="ap-ref">소개한 분 (선택)</label><input id="ap-ref" list="cust-list" autocomplete="off"></div></div>' +
+    '<div class="field"><label for="ap-svc">시술</label><select id="ap-svc">' + opts.join('') + '</select></div>' +
+    '<div class="two"><div class="field"><label for="ap-min">시간(분)</label><input type="number" inputmode="numeric" id="ap-min" min="10" step="10" value="' + d.min + '"></div><div class="field"><label for="ap-price">금액(원)</label><input type="number" inputmode="numeric" id="ap-price" min="0" step="1000" value="' + d.price + '"></div></div>' +
+    '<div class="hint warn" id="ap-warn"></div>' +
+    '<div class="field"><span class="lbl">상태</span>' + seg('ap-status', ['예약', '완료', '취소', '노쇼'], d.status) + '</div>' +
+    '<div class="field" id="ap-payrow"><span class="lbl">결제 수단</span>' + seg('ap-pay', PAYS, d.pay || '카드') + '</div>' +
+    '<div class="field"><label for="ap-memo">이 예약 메모</label><textarea id="ap-memo" placeholder="요청사항 등">' + esc(d.memo) + '</textarea></div>' +
+    (a && a.status === '예약' ? '<button type="button" class="btn sm ghost" data-act="addCal" data-id="' + esc(id) + '">폰 캘린더에 알람 넣기</button>' : '') + '<div class="acts"><button type="button" class="btn solid" data-act="saveAppt" data-id="' + esc(id || '') + '">저장</button>' + (a ? '<button type="button" class="btn danger" data-act="delAppt" data-id="' + esc(id) + '">삭제</button>' : '') + '<button type="button" class="btn ghost" data-act="closeModal">닫기</button></div>');
+  modalSync(id);
+  if (a && a.svcId === '') { var sel = $('#ap-svc'); }
+}
+function modalSync(id) {
+  var nm = val('ap-name').trim(), c = Object.values(S.customers).filter(function (x) { return x.name === nm; })[0], hint = $('#ap-hint');
+  if (!hint) return;
+  var isNew = !!nm && !c;
+  $('#ap-new').style.display = isNew ? 'grid' : 'none';
+  if (c) { var i = derive()[c.id], tg = tagOf(i); hint.textContent = tg.t + ' · 방문 ' + i.visits.length + '회' + (i.last ? ' · 마지막 ' + ago(diffDays(TODAY(), i.last)) : '') + (c.memo ? ' · 메모: ' + c.memo : ''); }
+  else hint.textContent = isNew ? '처음 오는 손님이에요. 아래 정보를 적으면 손님 목록에 등록돼요.' : '';
+  $('#ap-payrow').style.display = radio('ap-status') === '완료' ? 'grid' : 'none';
+  var date = val('ap-date'), time = val('ap-time'), min = Number(val('ap-min')) || 0, w = $('#ap-warn');
+  if (date && time) {
+    var s = toMin(time), e = s + min, clash = Object.values(S.appts).filter(function (a) { return a.date === date && a.id !== id && (a.status === '예약' || a.status === '완료') && s < toMin(a.time) + (a.min || 0) && toMin(a.time) < e; });
+    w.textContent = clash.length ? '같은 시간에 ' + clash.map(function (a) { return a.time + ' ' + a.name; }).join(', ') + ' 예약이 있어요.' : '';
+  }
+}
+async function saveAppt(id) {
+  var name = val('ap-name').trim(), date = val('ap-date'), time = val('ap-time');
+  if (!name) { toast('손님 이름을 적어 주세요.'); return; }
+  if (!date || !time) { toast('날짜와 시간을 골라 주세요.'); return; }
+  var c = Object.values(S.customers).filter(function (x) { return x.name === name; })[0];
+  if (!c) { c = { id: uid(), name: name, phone: val('ap-phone').trim(), source: val('ap-src') || '기타', referrer: val('ap-ref').trim(), memo: '', created: date <= TODAY() ? date : TODAY(), contacted: '', sample: false }; await put('customers', c); }
+  var svc = SERVICES.filter(function (s) { return s.id === val('ap-svc'); })[0], old = id ? S.appts[id] : null;
+  var a = { id: id || uid(), date: date, time: time, min: Number(val('ap-min')) || 60, cid: c.id, name: c.name, svcId: svc ? svc.id : (old ? old.svcId : ''), svc: svc ? svc.name : (old ? old.svc : '시술'), cat: svc ? svc.cat : (old ? old.cat : '기타'),
+    price: Number(val('ap-price')) || 0, status: radio('ap-status') || '예약', pay: radio('ap-pay') || '', memo: val('ap-memo').trim(), reviewAsked: old ? !!old.reviewAsked : false, sample: old ? !!old.sample : false };
+  if (a.status !== '완료') a.pay = a.pay && old && old.pay ? old.pay : '';
+  await put('appts', a); closeModal(); render(); toast(a.status === '완료' ? '완료로 기록했어요. 매출에 반영돼요.' : '저장했어요.');
+}
+
+function openCust(id) {
+  var c = id ? S.customers[id] : null, info = derive(), i = c ? info[c.id] : null;
+  var names = Object.values(S.customers).filter(function (x) { return x.id !== id; }).map(function (x) { return '<option value="' + esc(x.name) + '">'; }).join('');
+  var hist = i && i.visits.length ? '<div class="field"><span class="lbl">방문 기록 · 누적 ' + won(i.spent) + '</span><div style="display:grid;gap:4px;font-size:15px">' + i.visits.slice().reverse().slice(0, 8).map(function (a) { return '<div>' + a.date.slice(5).replace('-', '/') + ' · ' + esc(a.svc) + ' · ' + won(a.price) + '</div>'; }).join('') + '</div></div>' : '';
+  openModal('<h2>' + (c ? esc(c.name) : '손님 등록') + '</h2>' +
+    '<div class="field"><label for="cu-name">이름</label><input id="cu-name" value="' + esc(c ? c.name : '') + '"></div>' +
+    '<div class="field"><label for="cu-phone">전화번호</label><input id="cu-phone" type="tel" inputmode="tel" value="' + esc(c ? c.phone : '') + '" placeholder="010-0000-0000"></div>' +
+    '<div class="two"><div class="field"><label for="cu-src">어떻게 알고 왔나요</label><select id="cu-src">' + SOURCES.map(function (s) { return '<option' + (c && c.source === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></div><div class="field"><label for="cu-ref">소개한 분</label><input id="cu-ref" list="cu-list" value="' + esc(c ? c.referrer : '') + '"><datalist id="cu-list">' + names + '</datalist></div></div>' +
+    '<div class="field"><label for="cu-memo">손님 메모 (알레르기, 선호, 주의사항)</label><textarea id="cu-memo" placeholder="예: 눈이 예민해서 저자극 글루 사용">' + esc(c ? c.memo : '') + '</textarea></div>' + hist +
+    '<div class="acts"><button type="button" class="btn solid" data-act="saveCust" data-id="' + esc(id || '') + '">저장</button>' + (c ? '<button type="button" class="btn" data-act="addAppt" data-cid="' + esc(id) + '">예약 추가</button><button type="button" class="btn danger" data-act="delCust" data-id="' + esc(id) + '">삭제</button>' : '') + '<button type="button" class="btn ghost" data-act="closeModal">닫기</button></div>');
+}
+async function saveCust(id) {
+  var name = val('cu-name').trim(); if (!name) { toast('이름을 적어 주세요.'); return; }
+  var old = id ? S.customers[id] : null;
+  var c = { id: id || uid(), name: name, phone: val('cu-phone').trim(), source: val('cu-src'), referrer: val('cu-ref').trim(), memo: val('cu-memo').trim(), created: old ? old.created : TODAY(), contacted: old ? old.contacted || '' : '', sample: old ? !!old.sample : false };
+  await put('customers', c);
+  if (old && old.name !== name) { var ps = Object.values(S.appts).filter(function (a) { return a.cid === id; }); for (var k = 0; k < ps.length; k++) { ps[k].name = name; await put('appts', ps[k]); } }
+  closeModal(); render(); toast('저장했어요.');
+}
+
+// ===== 예시 데이터 =====
+async function loadSample() {
+  var t = TODAY(), n = 0;
+  var P = [
+    { n: '박미경', src: '지인 소개', ref: '', svc: 'lash-vol', cy: 21, last: 4, cnt: 5, next: 17, memo: '눈이 예민해요. 저자극 글루 사용', time: '11:00' },
+    { n: '이수진', src: '지인 소개', ref: '박미경', svc: 'lash-basic', cy: 21, last: 25, cnt: 4, next: null, memo: '', time: '14:00' },
+    { n: '최영희', src: '지인 소개', ref: '박미경', svc: 'mas-shoulder', cy: 28, last: 31, cnt: 6, next: null, memo: '허리 디스크 있음, 세게 누르지 않기', time: '16:00' },
+    { n: '정하은', src: '네이버', ref: '', svc: 'wax-brazil', cy: 28, last: 9, cnt: 2, next: 0, memo: '', time: '17:00' },
+    { n: '한지민', src: '당근', ref: '', svc: 'mas-face', cy: 28, last: 14, cnt: 1, next: null, memo: '', time: '13:00' },
+    { n: '오민정', src: '지인 소개', ref: '이수진', svc: 'lash-perm', cy: 35, last: 75, cnt: 3, next: null, memo: '', time: '15:00' },
+    { n: '윤서아', src: '인스타', ref: '', svc: 'wax-limb', cy: 28, last: 2, cnt: 1, next: null, memo: '', time: '12:00' },
+    { n: '강유리', src: '지인 소개', ref: '박미경', svc: 'mas-body', cy: 30, last: 0, cnt: 2, next: 30, memo: '', time: '10:00' },
+    { n: '송지아', src: '네이버', ref: '', svc: 'lash-basic', cy: 40, last: 90, cnt: 2, next: null, memo: '', time: '11:00' },
+    { n: '임채원', src: '당근', ref: '', svc: 'wax-arm', cy: 21, last: 12, cnt: 3, next: 0, memo: '', time: '15:00' }
+  ];
+  var cust = [], apps = [];
+  P.forEach(function (p, pi) {
+    var c = { id: 's-c' + pi, name: p.n, phone: '010-0000-' + pad(10 + pi) + pad(pi * 7 % 100), source: p.src, referrer: p.ref, memo: p.memo, created: addDays(t, -(p.last + (p.cnt - 1) * p.cy)), contacted: '', sample: true };
+    cust.push(c);
+    var sv = SERVICES.filter(function (s) { return s.id === p.svc; })[0];
+    for (var k = 0; k < p.cnt; k++) {
+      var date = addDays(t, -(p.last + k * p.cy));
+      apps.push({ id: 's-a' + pi + '-' + k, date: date, time: p.time, min: sv.min, cid: c.id, name: p.n, svcId: sv.id, svc: sv.name, cat: sv.cat, price: sv.price, status: date === t && p.n === '강유리' ? '완료' : '완료', pay: PAYS[(pi + k) % 3], memo: '', reviewAsked: k > 0 || pi % 2 === 1, sample: true });
+    }
+    if (p.next !== null) apps.push({ id: 's-a' + pi + '-n', date: addDays(t, p.next), time: p.time, min: sv.min, cid: c.id, name: p.n, svcId: sv.id, svc: sv.name, cat: sv.cat, price: sv.price, status: '예약', pay: '', memo: '', reviewAsked: false, sample: true });
+  });
+  var f0 = t.slice(0, 7) + '-01', p0 = shiftMonth(t.slice(0, 7), -1) + '-01';
+  var exps = [{ date: f0, cat: '재료비', amount: 80000, memo: '글루, 팩' }, { date: f0, cat: '광고비', amount: 30000, memo: '당근 광고' }, { date: p0, cat: '월세', amount: 600000, memo: '' }, { date: p0, cat: '광고비', amount: 50000, memo: '당근 광고' }].map(function (e, i) { e.id = 's-e' + i; e.sample = true; return e; });
+  cust.forEach(function (c) { S.customers[c.id] = c; }); apps.forEach(function (a) { S.appts[a.id] = a; }); exps.forEach(function (e) { S.expenses[e.id] = e; });
+  if (Store.mode === 'cloud') {
+    try { await Promise.all([].concat(cust.map(function (c) { return Store.db.collection('customers').doc(c.id).set(c); }), apps.map(function (a) { return Store.db.collection('appts').doc(a.id).set(a); }), exps.map(function (e) { return Store.db.collection('expenses').doc(e.id).set(e); }))); } catch (e) { toast('일부를 저장하지 못했어요.'); }
+  } else localSave();
+  render(); toast('예시 데이터를 넣었어요. 손님 탭 아래에서 지울 수 있어요.');
+}
+async function clearSample() {
+  var jobs = [];
+  COLLS.forEach(function (c) { Object.values(S[c]).forEach(function (x) { if (x.sample) jobs.push(del(c, x.id)); }); });
+  await Promise.all(jobs); render(); toast('예시 데이터를 지웠어요.');
+}
+
+// ===== 이벤트 =====
+document.addEventListener('click', async function (e) {
+  var el = e.target.closest('[data-act]'); if (!el) return;
+  var act = el.dataset.act, id = el.dataset.id;
+  if (act === 'overlay') { if (e.target === el) closeModal(); return; }
+  switch (act) {
+    case 'tab': UI.tab = el.dataset.tab; render(); window.scrollTo(0, 0); break;
+    case 'addAppt': openAppt(null, { date: el.dataset.date, time: el.dataset.time, name: el.dataset.cid && S.customers[el.dataset.cid] ? S.customers[el.dataset.cid].name : '' }); break;
+    case 'editAppt': openAppt(id); break;
+    case 'saveAppt': saveAppt(id || null); break;
+    case 'delAppt': if (el.dataset.sure) { await del('appts', id); closeModal(); render(); toast('삭제했어요.'); } else { el.dataset.sure = '1'; el.textContent = '한 번 더 누르면 삭제'; } break;
+    case 'closeModal': closeModal(); break;
+    case 'calPrev': UI.cal = shiftMonth(UI.cal, -1); render(); break;
+    case 'calNext': UI.cal = shiftMonth(UI.cal, 1); render(); break;
+    case 'calDay': UI.sel = el.dataset.date; render(); break;
+    case 'revPrev': UI.rev = shiftMonth(UI.rev, -1); render(); break;
+    case 'revNext': UI.rev = shiftMonth(UI.rev, 1); render(); break;
+    case 'addExpense': {
+      var amt = Number(val('ex-amt')); if (!amt || amt < 0) { toast('금액을 적어 주세요.'); return; }
+      await put('expenses', { id: uid(), date: val('ex-date') || TODAY(), cat: val('ex-cat'), amount: amt, memo: val('ex-memo').trim(), sample: false }); render(); toast('지출을 추가했어요.'); break; }
+    case 'delExpense': await del('expenses', id); render(); break;
+    case 'addCust': openCust(null); break;
+    case 'editCust': openCust(id); break;
+    case 'saveCust': saveCust(id || null); break;
+    case 'delCust': if (el.dataset.sure) { var ap = Object.values(S.appts).filter(function (a) { return a.cid === id; }); for (var k = 0; k < ap.length; k++) await del('appts', ap[k].id); await del('customers', id); closeModal(); render(); toast('삭제했어요.'); } else { el.dataset.sure = '1'; el.textContent = '한 번 더 누르면 삭제'; } break;
+    case 'filter': UI.filter = el.dataset.f; render(); break;
+    case 'copyMsg': {
+      var text = MSG[el.dataset.key] || '';
+      try { await navigator.clipboard.writeText(text); toast('복사했어요. 문자에 붙여 넣으세요.'); } catch (err) { toast('복사가 안 돼요. 문구를 길게 눌러 복사하세요.'); }
+      break; }
+    case 'markSent': {
+      if (el.dataset.kind === 'review' || el.dataset.kind === 'confirm') { var a = S.appts[id]; if (a) { if (el.dataset.kind === 'review') a.reviewAsked = true; else a.confirmed = true; await put('appts', a); } }
+      else { var c = S.customers[id]; if (c) { c.contacted = TODAY(); await put('customers', c); } }
+      render(); toast('보낸 것으로 기록했어요.'); break; }
+    case 'settings': openSettings(); break;
+    case 'backupShare': doBackup(true); break;
+    case 'backupCopy': doBackup(false); break;
+    case 'restore': doRestore(el); break;
+    case 'addCal': {
+      var ap2 = S.appts[id]; if (!ap2) break;
+      var link = document.createElement('a'); link.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(icsText(ap2)); link.download = '예약.ics'; document.body.appendChild(link); link.click(); link.remove();
+      toast('캘린더 추가 창이 뜨면 "추가"를 눌러 주세요.'); break; }
+    case 'loadSample': loadSample(); break;
+    case 'clearSample': clearSample(); break;
+  }
+});
+document.addEventListener('input', function (e) {
+  if (e.target.id === 'q') { UI.q = e.target.value; renderCustList(derive()); return; }
+  if (e.target.closest('#modal') && /^ap-/.test(e.target.id)) {
+    if (e.target.id === 'ap-svc') { var s = SERVICES.filter(function (x) { return x.id === e.target.value; })[0]; if (s) { $('#ap-min').value = s.min; $('#ap-price').value = s.price; } }
+    var saveBtn = document.querySelector('[data-act="saveAppt"]'); modalSync(saveBtn ? saveBtn.dataset.id || null : null);
+  }
+});
+document.addEventListener('change', function (e) {
+  if (e.target.name === 'ap-status') { var b = document.querySelector('[data-act="saveAppt"]'); modalSync(b ? b.dataset.id || null : null); }
+});
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+
+render();
+initStore();
+</script>
+</body>
+</html>

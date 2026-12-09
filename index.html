@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f3f4">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>써니뷰티</title>
+<meta name="claude:search" content="속눈썹 관리, 마사지, 왁싱을 하는 동네 뷰티샵의 모바일 홍보 페이지 초안. 신규 손님 이벤트, 시술 메뉴와 가격, 시술 전후 비교 슬라이더, 후기, 친구 소개 혜택, 전화 예약 안내가 있다. 부드러운 자주빛 먹색과 장미빛 포인트의 에디토리얼 스타일. 뷰티샵 랜딩 페이지, 예약 홍보 사이트라고도 부른다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 레이아웃: 모바일 한 열. 큰 세리프 제목과 얇은 구분선으로 잡지처럼 읽히게 한다. */
+:root {
+  --paper: #f7f3f4;
+  --surface: #ffffff;
+  --ink: #2b2230;
+  --muted: #6d6373;
+  --rose: #b0476b;
+  --rose-soft: #f0dde5;
+  --line: #e2d8dd;
+  --font-display: "Gowun Batang", "Noto Serif KR", serif;
+  --font-body: "Noto Sans KR", system-ui, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font-family: var(--font-body); line-height: 1.7; font-size: 16px;
+  padding-bottom: 84px;
+}
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--rose); outline-offset: 3px; }
+.wrap { width: 100%; max-width: 760px; margin: 0 auto; padding: 0 20px; }
+section { padding: 56px 0; border-top: 1px solid var(--line); }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: clamp(26px, 6vw, 36px); line-height: 1.3; margin-bottom: 8px; }
+.lead { color: var(--muted); margin: 0 0 28px; max-width: 34em; }
+.tag { display: inline-block; font-size: 13px; font-weight: 500; color: var(--rose); background: var(--rose-soft); padding: 3px 12px; border-radius: 99px; }
+.sample { font-size: 12px; color: var(--muted); border: 1px dashed var(--line); padding: 1px 8px; border-radius: 99px; margin-left: 6px; font-weight: 400; font-family: var(--font-body); white-space: nowrap; }
+
+header { padding: 16px 0; }
+header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brand { font-family: var(--font-display); font-weight: 700; font-size: 20px; text-decoration: none; }
+.brand small { font-family: var(--font-body); font-weight: 400; color: var(--muted); font-size: 13px; margin-left: 6px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 99px; text-decoration: none; font-weight: 700; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); font-size: 16px; }
+.btn.solid { background: var(--rose); border-color: var(--rose); color: #fff; }
+.btn:hover { filter: brightness(.95); }
+
+.hero { padding: 40px 0 56px; border-top: 0; }
+.hero h1 { font-size: clamp(34px, 9vw, 58px); line-height: 1.22; margin: 16px 0 18px; }
+.hero h1 em { font-style: normal; color: var(--rose); }
+.hero p { font-size: 18px; color: var(--muted); max-width: 30em; margin: 0 0 28px; }
+.hero .cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.numtext { font-size: 15px; color: var(--muted); }
+.numtext b { color: var(--ink); font-size: 20px; letter-spacing: .02em; }
+
+.offer { background: var(--ink); color: #f5eef2; border-radius: 20px; padding: 32px 24px; display: grid; gap: 14px; }
+.offer .big { font-family: var(--font-display); font-weight: 700; font-size: clamp(44px, 14vw, 84px); line-height: 1; color: #f3b9cd; }
+.offer .big span { font-size: .4em; margin-left: 6px; color: #f5eef2; }
+.offer h2 { color: #fff; margin: 0; }
+.offer p { margin: 0; color: #d9ccd3; }
+.offer .note { font-size: 13px; color: #b6a8b0; }
+
+.menu { display: grid; gap: 16px; }
+.group { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px 20px; }
+.group h3 { font-size: 22px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+.group h3 span { font-family: var(--font-body); font-size: 13px; color: var(--muted); font-weight: 400; }
+.group ul { list-style: none; margin: 12px 0 0; padding: 0; }
+.group li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.group li small { display: block; color: var(--muted); font-size: 13px; line-height: 1.4; }
+.group li b { white-space: nowrap; }
+
+.compare { position: relative; aspect-ratio: 4 / 3; border-radius: 16px; overflow: hidden; background: var(--surface); border: 1px solid var(--line); touch-action: pan-y; }
+.layer { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 20px; font-family: var(--font-display); font-size: 22px; }
+.layer small { display: block; font-family: var(--font-body); font-size: 13px; opacity: .8; margin-top: 6px; }
+.before { background: linear-gradient(135deg, #d9d2d6, #bfb5bb); color: #3d3440; }
+.after { background: linear-gradient(135deg, #f3c9d8, #c9728f); color: #fff; clip-path: inset(0 0 0 var(--pos, 50%)); }
+.handle { position: absolute; top: 0; bottom: 0; left: var(--pos, 50%); width: 3px; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.15); pointer-events: none; }
+.handle::after { content: "↔"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 18px; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+.compare input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; margin: 0; }
+.compare:focus-within { outline: 3px solid var(--rose); outline-offset: 3px; }
+.lab { position: absolute; top: 12px; font-size: 12px; font-weight: 700; background: rgba(0,0,0,.45); color: #fff; padding: 2px 10px; border-radius: 99px; z-index: 2; pointer-events: none; }
+.lab.l { left: 12px; } .lab.r { right: 12px; }
+.thumbs { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.thumbs button { font: inherit; font-size: 14px; padding: 6px 14px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; min-height: 40px; }
+.thumbs button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+.reviews { display: grid; gap: 14px; }
+.review { background: var(--surface); border-left: 4px solid var(--rose); border-radius: 4px 14px 14px 4px; padding: 18px 20px; }
+.review p { margin: 0 0 8px; font-family: var(--font-display); font-size: 18px; line-height: 1.6; }
+.review cite { font-style: normal; font-size: 13px; color: var(--muted); }
+
+.refer { display: grid; gap: 18px; }
+.steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; counter-reset: s; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: start; }
+.steps li::before { content: counter(s); font-family: var(--font-display); font-size: 20px; width: 40px; height: 40px; border-radius: 50%; background: var(--rose-soft); color: var(--rose); display: grid; place-items: center; font-weight: 700; }
+
+.info { display: grid; gap: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 4px 20px; margin-bottom: 20px; }
+.info div { display: grid; grid-template-columns: 90px 1fr; gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); }
+.info div:first-child { border-top: 0; }
+.info dt { color: var(--muted); font-size: 14px; }
+.info dd { margin: 0; }
+.chan { display: flex; flex-wrap: wrap; gap: 10px; }
+
+footer { padding: 28px 0 40px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); }
+
+.bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: rgba(247,243,244,.96); border-top: 1px solid var(--line); padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); }
+.bar .in { max-width: 760px; margin: 0 auto; display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
+.bar .num { font-size: 13px; color: var(--muted); line-height: 1.3; }
+.bar .num b { display: block; font-size: 18px; color: var(--ink); letter-spacing: .02em; }
+
+
+.rv { display: grid; gap: 24px; }
+.rv-card { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 26px 22px; display: grid; gap: 22px; }
+.rv-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; counter-reset: r; }
+.rv-steps li { counter-increment: r; display: grid; grid-template-columns: 36px 1fr; gap: 12px; align-items: start; }
+.rv-steps li::before { content: counter(r); width: 36px; height: 36px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font-family: var(--font-display); font-weight: 700; }
+.rv-steps small { display: block; color: var(--muted); }
+.rv-qr { display: grid; justify-items: center; gap: 8px; text-align: center; }
+.qrbox { width: 168px; height: 168px; padding: 10px; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+.qrbox svg { width: 100%; height: 100%; display: block; }
+.rv-qr span { font-size: 13px; color: var(--muted); }
+.tips { background: var(--rose-soft); border-radius: 14px; padding: 18px 20px; }
+.tips h3 { font-size: 18px; margin-bottom: 8px; }
+.tips ul { margin: 0; padding-left: 20px; }
+.tips li { margin: 4px 0; }
+.perk { display: flex; gap: 12px; align-items: center; background: var(--ink); color: #f5eef2; border-radius: 14px; padding: 16px 18px; }
+.perk b { color: #f3b9cd; font-family: var(--font-display); font-size: 20px; white-space: nowrap; }
+.perk small { display: block; color: #b6a8b0; font-size: 12px; line-height: 1.4; margin-top: 2px; }
+@media (min-width: 720px) { .rv-card { grid-template-columns: 1fr 200px; align-items: start; } .rv-card .rv-wide { grid-column: 1 / -1; } }
+@media (min-width: 720px) {
+  .menu { grid-template-columns: repeat(3, 1fr); }
+  .refer { grid-template-columns: 1fr 1fr; align-items: center; }
+  .offer { padding: 44px 40px; grid-template-columns: auto 1fr; align-items: center; gap: 36px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="#top">써니뷰티<small>속눈썹 · 마사지 · 왁싱</small></a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <span class="tag">○○동 · ○○역 도보 5분</span>
+      <h1>한 번 오신 분이<br><em>친구를 데려오는</em> 가게</h1>
+      <p>속눈썹, 마사지, 왁싱까지 한 곳에서. 처음 오셔도 편하게 받으실 수 있게 1:1로 천천히 관리해 드립니다.</p>
+      <div class="cta">
+        <a class="btn solid" href="tel:01000000000">전화로 예약하기</a>
+        <span class="numtext">또는 <b>010-0000-0000</b></span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="offer" id="event">
+        <div class="big">30<span>% 할인</span></div>
+        <div>
+          <span class="tag" style="background:#4a3a52;color:#f3b9cd">처음 오시는 분께</span>
+          <h2 style="margin-top:10px">첫 방문 신규 혜택</h2>
+          <p>예약 전화에서 “사이트 보고 왔어요”라고 말씀해 주세요. 첫 시술 한 가지를 할인해 드립니다.</p>
+          <p class="note">※ 할인율과 대상 시술은 사장님이 정해서 바꾸세요. 기간 한정으로 걸면 더 효과가 좋아요.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="menu">
+    <div class="wrap">
+      <h2>시술 메뉴 <span class="sample">가격은 예시</span></h2>
+      <p class="lead">시간과 가격을 미리 알려 드려요. 피부와 눈 상태에 따라 전화로 먼저 상담도 가능합니다.</p>
+      <div class="menu">
+        <div class="group">
+          <h3>속눈썹 <span>눈 건강 우선</span></h3>
+          <ul>
+            <li><div>기본 연장<small>약 90분</small></div><b>60,000원</b></li>
+            <li><div>볼륨 연장<small>약 120분</small></div><b>80,000원</b></li>
+            <li><div>리터치<small>3주 이내 · 60분</small></div><b>40,000원</b></li>
+            <li><div>속눈썹 펌<small>약 60분</small></div><b>45,000원</b></li>
+          </ul>
+        </div>
+        <div class="group">
+          <h3>마사지 <span>피로 풀기</span></h3>
+          <ul>
+            <li><div>얼굴 관리<small>약 60분</small></div><b>70,000원</b></li>
+            <li><div>어깨·목<small>약 40분</small></div><b>50,000원</b></li>
+            <li><div>전신<small>약 90분</small></div><b>100,000원</b></li>
+          </ul>
+        </div>
+        <div class="group">
+          <h3>왁싱 <span>위생 1회용품</span></h3>
+          <ul>
+            <li><div>겨드랑이<small>약 20분</small></div><b>20,000원</b></li>
+            <li><div>팔 / 다리<small>약 40분</small></div><b>40,000원~</b></li>
+            <li><div>브라질리언<small>약 50분</small></div><b>60,000원</b></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="gallery">
+    <div class="wrap">
+      <h2>시술 전과 후 <span class="sample">사진 교체 예정</span></h2>
+      <p class="lead">가운데 선을 좌우로 밀어 보세요. 실제 시술 사진으로 바꿔 넣을 자리입니다.</p>
+      <div class="compare" id="compare" style="--pos:50%">
+        <div class="layer before" id="beforeLayer"><div id="beforeText">전<small>속눈썹 사진이 들어갈 자리</small></div></div>
+        <div class="layer after" id="afterLayer"><div id="afterText">후<small>속눈썹 사진이 들어갈 자리</small></div></div>
+        <span class="lab l">시술 전</span><span class="lab r">시술 후</span>
+        <div class="handle" aria-hidden="true"></div>
+        <input type="range" id="slider" min="0" max="100" value="50" aria-label="시술 전후 사진 비교 위치">
+      </div>
+      <div class="thumbs" role="group" aria-label="시술 종류">
+        <button type="button" data-k="속눈썹" aria-pressed="true">속눈썹</button>
+        <button type="button" data-k="얼굴 관리" aria-pressed="false">마사지</button>
+        <button type="button" data-k="왁싱" aria-pressed="false">왁싱</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="reviews">
+    <div class="wrap">
+      <h2>다녀가신 분들 이야기 <span class="sample">예시 문구</span></h2>
+      <p class="lead">네이버와 인스타에 올라온 진짜 후기 캡처로 바꿔 넣으면 신뢰가 가장 커집니다. <a href="https://map.naver.com/" target="_blank" rel="noopener" style="color:var(--rose);font-weight:700">네이버 후기 전체 보기</a></p>
+      <div class="reviews">
+        <div class="review"><p>친구 소개로 처음 왔는데 아침에 눈 뜨자마자 화장 안 해도 되니까 너무 편해요.</p><cite>30대 직장인 · 속눈썹</cite></div>
+        <div class="review"><p>왁싱이 무서웠는데 설명을 차근차근 해 주셔서 마음이 놓였어요. 위생도 깔끔했습니다.</p><cite>20대 · 왁싱</cite></div>
+        <div class="review"><p>어깨 뭉친 게 이렇게 풀릴 줄 몰랐어요. 벌써 엄마까지 모시고 다녀요.</p><cite>40대 · 마사지</cite></div>
+      </div>
+    </div>
+  </section>
+
+
+  <section id="review-us">
+    <div class="wrap rv">
+      <div>
+        <h2>다녀오셨다면, 후기 한 줄 부탁드려요</h2>
+        <p class="lead" style="margin:0">처음 오시는 분들은 네이버 후기를 보고 결정해요. 솔직한 한마디가 다음 손님에게 큰 도움이 됩니다. 1분이면 충분해요.</p>
+      </div>
+      <div class="rv-card">
+        <div style="display:grid;gap:18px">
+          <ol class="rv-steps">
+            <li><div><b>네이버 앱에서 “써니뷰티” 검색</b><small>오른쪽 QR을 찍으면 바로 열려요.</small></div></li>
+            <li><div><b>“방문자 리뷰” → 영수증 또는 예약 인증</b><small>인증하면 “방문 후기” 표시가 붙어 더 믿음이 가요.</small></div></li>
+            <li><div><b>사진 한 장과 두세 줄 쓰고 등록</b><small>짧아도 괜찮아요. 아래 질문을 참고하세요.</small></div></li>
+          </ol>
+          <a class="btn solid" id="reviewBtn" href="https://map.naver.com/" target="_blank" rel="noopener">네이버에서 후기 쓰기</a>
+        </div>
+        <div class="rv-qr">
+          <div class="qrbox" id="qr" aria-label="네이버 후기 작성 QR코드"></div>
+          <span>가게에서 QR 찍기<br>(샘플 QR입니다)</span>
+        </div>
+        <div class="tips rv-wide">
+          <h3>이런 걸 적으시면 좋아요</h3>
+          <ul>
+            <li>어떤 시술을 받으셨나요? (예: 속눈썹 볼륨 연장)</li>
+            <li>예전과 비교해서 달라진 점이 있나요?</li>
+            <li>처음 오시는 분께 해 주고 싶은 말은요?</li>
+          </ul>
+        </div>
+        <div class="perk rv-wide">
+          <b>-3,000원</b>
+          <div>후기를 남겨 주시면 다음 방문 때 할인해 드려요.<small>별점과 내용에 상관없이 드립니다. 후기에 혜택을 받았다고 적어 주세요.</small></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="refer">
+    <div class="wrap refer">
+      <div>
+        <h2>친구와 함께 오세요</h2>
+        <p class="lead" style="margin:0">소개해 주신 분도, 소개받고 오신 분도 모두 혜택이 있어요. 단골분들이 늘 해 주시던 일을 이제 보답으로 돌려드립니다.</p>
+      </div>
+      <ol class="steps">
+        <li><div><b>소개받은 친구가 예약할 때</b><br>소개해 준 분 성함을 말씀해 주세요.</div></li>
+        <li><div><b>친구가 첫 시술을 받으면</b><br>친구에게 신규 할인 적용.</div></li>
+        <li><div><b>소개해 준 분께는</b><br>다음 방문 때 5,000원 할인.</div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="visit">
+    <div class="wrap">
+      <h2>예약과 오시는 길</h2>
+      <p class="lead">예약은 전화가 가장 빨라요. 시술 중에는 전화를 못 받을 수 있으니 문자도 남겨 주세요.</p>
+      <dl class="info">
+        <div><dt>전화 예약</dt><dd><b>010-0000-0000</b></dd></div>
+        <div><dt>영업시간</dt><dd>평일 10:00 – 20:00<br>토요일 10:00 – 17:00 · 일요일 휴무</dd></div>
+        <div><dt>위치</dt><dd>○○시 ○○구 ○○로 00, 2층<br>주차 가능 여부는 전화로 안내</dd></div>
+      </dl>
+      <div class="chan">
+        <a class="btn solid" href="tel:01000000000">전화하기</a>
+        <a class="btn" href="https://map.naver.com/" target="_blank" rel="noopener">네이버 지도에서 보기</a>
+        <a class="btn" href="https://www.daangn.com/" target="_blank" rel="noopener">당근 프로필</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">써니뷰티 · 사업자등록번호 000-00-00000 · 이 페이지는 초안입니다. 대괄호와 ○○ 표시는 실제 정보로 바꿔 주세요.</div>
+</footer>
+
+<div class="bar">
+  <div class="in">
+    <div class="num">예약 문의<b>010-0000-0000</b></div>
+    <a class="btn solid" href="tel:01000000000">전화 예약</a>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+(function () {
+  var box = document.getElementById('compare');
+  var slider = document.getElementById('slider');
+  slider.addEventListener('input', function () { box.style.setProperty('--pos', slider.value + '%'); });
+  var bt = document.getElementById('beforeText'), at = document.getElementById('afterText');
+  document.querySelectorAll('.thumbs button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('.thumbs button').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+      b.setAttribute('aria-pressed', 'true');
+      var k = b.dataset.k;
+      bt.innerHTML = '전<small>' + k + ' 사진이 들어갈 자리</small>';
+      at.innerHTML = '후<small>' + k + ' 사진이 들어갈 자리</small>';
+    });
+  });
+
+  var NAVER_REVIEW_URL = 'https://map.naver.com/'; // 실제 네이버 플레이스 후기 주소로 교체
+  document.getElementById('reviewBtn').href = NAVER_REVIEW_URL;
+  try {
+    var qr = qrcode(0, 'M'); qr.addData(NAVER_REVIEW_URL); qr.make();
+    document.getElementById('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+  } catch (e) { document.getElementById('qr').textContent = 'QR'; }
+})();
+</script>
+</body>
+</html>
