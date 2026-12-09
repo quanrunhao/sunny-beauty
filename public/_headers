@@ -1,0 +1,8 @@
+/admin
+  Cache-Control: no-store
+/admin/
+  Cache-Control: no-store
+/admin/index.html
+  Cache-Control: no-store
+/admin/manifest.webmanifest
+  Cache-Control: no-cache

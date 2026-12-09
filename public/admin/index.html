@@ -191,7 +191,7 @@ svg.chart { width: 100%; height: auto; display: block; margin-top: 10px; }
 
 <script>
 // ===== 가게 설정 (여기만 고치면 문구와 기본 가격이 바뀝니다) =====
-var VERSION = 'v001'; // 업데이트할 때마다 v002, v003 … 으로 올립니다
+var VERSION = 'v002'; // 업데이트할 때마다 v002, v003 … 으로 올립니다
 var HOURS = { open: 10, close: 20 }; // 시간표에 보이는 영업시간
 var SHOP = { name: '써니뷰티', phone: '010-0000-0000', reviewUrl: 'https://map.naver.com/', reviewPerk: '다음 방문 때 3,000원 할인' };
 var SERVICES = [
@@ -808,8 +808,26 @@ document.addEventListener('change', function (e) {
 });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
 
+
+// ===== 새 버전 자동 확인 (앱을 열거나 다시 켤 때 서버의 버전과 비교) =====
+async function checkUpdate() {
+  try {
+    var r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) return;
+    var m = (await r.text()).match(/var VERSION = '(v\d+)'/);
+    if (!m || m[1] === VERSION) { var b = $('#upd'); if (b) b.remove(); return; }
+    var busy = !!$('#modal').innerHTML.trim(), key = 'upd-' + m[1], tried = false;
+    try { tried = sessionStorage.getItem(key) === '1'; } catch (e) {}
+    if (!busy && !tried) { try { sessionStorage.setItem(key, '1'); } catch (e) {} location.replace(location.pathname + '?r=' + Date.now()); return; }
+    if (!$('#upd')) { var d = document.createElement('div'); d.id = 'upd'; d.className = 'install'; d.style.cssText = 'position:fixed;left:12px;right:12px;top:calc(8px + env(safe-area-inset-top));z-index:70;max-width:496px;margin:0 auto'; d.innerHTML = '<b>새 버전이 있어요 (' + esc(m[1]) + ')</b><br><button type="button" class="btn sm solid" data-act="reload" style="margin-top:8px">지금 업데이트</button>'; document.body.appendChild(d); }
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') checkUpdate(); });
+window.addEventListener('pageshow', function (e) { if (e.persisted) checkUpdate(); });
+
 render();
 initStore();
+setTimeout(checkUpdate, 1500);
 </script>
 </body>
 </html>
