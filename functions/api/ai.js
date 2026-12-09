@@ -1,7 +1,9 @@
 // Cloudflare Pages Function: /api/ai
 // 필요한 환경 변수(Cloudflare에서 "암호화"로 저장):
 //   AI_PIN 과, 아래 둘 중 하나의 키
-//   GEMINI_API_KEY  (있으면 Gemini 사용. 모델은 AI_MODEL, 기본 gemini-3.5-flash-lite)
+//   GEMINI_API_KEY  (있으면 Gemini 사용)
+//     모델: AI_MODELS=모델1,모델2,모델3 (최대 3개, 쉼표로 구분) 또는 AI_MODEL=모델 하나. 기본 gemini-3.5-flash-lite
+//     AI_MODE=race(기본, 가장 먼저 답한 모델 채택) 또는 fallback(앞에서부터 하나씩 시도)
 //   ANTHROPIC_API_KEY (Gemini 키가 없을 때 Claude 사용. 모델은 AI_MODEL, 기본 claude-haiku-5-5)
 // 선택: AI_KV (KV 바인딩, 하루 사용량 제한), AI_DAILY_LIMIT (기본 60)
 
@@ -52,6 +54,20 @@ async function errDetail(r) {
   try { const t = await r.text(); try { const j = JSON.parse(t); return String((j.error && (j.error.message || j.error.status)) || t).slice(0, 220); } catch (e) { return t.slice(0, 220); } } catch (e) { return ''; }
 }
 
+async function callGemini(env, model, prompt, signal) {
+  const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
+    method: 'POST', signal,
+    headers: { 'x-goog-api-key': env.GEMINI_API_KEY, 'content-type': 'application/json' },
+    body: JSON.stringify({ systemInstruction: { parts: [{ text: prompt.system }] }, contents: [{ role: 'user', parts: [{ text: prompt.user }] }], generationConfig: { maxOutputTokens: 2048, temperature: 0.8 } })
+  });
+  if (!r.ok) { const e = new Error('upstream'); e.status = r.status; e.detail = '[' + model + '] ' + (await errDetail(r)); throw e; }
+  const d = await r.json();
+  const parts = (d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts) || [];
+  const text = parts.map((x) => x.text || '').join('\n').trim();
+  if (!text) { const e = new Error('empty'); e.status = 0; e.detail = '[' + model + '] 빈 응답'; throw e; }
+  return text;
+}
+
 function safeEqual(a, b) {
   const x = new TextEncoder().encode(a), y = new TextEncoder().encode(b);
   let d = x.length ^ y.length;
@@ -77,23 +93,29 @@ export async function onRequestPost({ request, env }) {
     await env.AI_KV.put(key, String(n + 1), { expirationTtl: 172800 });
   }
 
-  let text = '';
+  let text = '', usedModel = '';
   if (env.GEMINI_API_KEY) {
-    const model = String(env.AI_MODEL || 'gemini-3.5-flash-lite');
-    if (!/^[A-Za-z0-9._-]+$/.test(model)) return json({ error: 'not_configured' }, 503);
-    let r;
-    try {
-      r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
-        method: 'POST',
-        headers: { 'x-goog-api-key': env.GEMINI_API_KEY, 'content-type': 'application/json' },
-        body: JSON.stringify({ systemInstruction: { parts: [{ text: prompt.system }] }, contents: [{ role: 'user', parts: [{ text: prompt.user }] }], generationConfig: { maxOutputTokens: 2048, temperature: 0.8 } })
-      });
-    } catch (e) { return json({ error: 'upstream' }, 502); }
-    if (r.status === 429) return json({ error: 'limit' }, 429);
-    if (!r.ok) return json({ error: 'upstream', status: r.status, detail: await errDetail(r) }, 502);
-    const d = await r.json();
-    const parts = (d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts) || [];
-    text = parts.map((x) => x.text || '').join('\n').trim();
+    const models = String(env.AI_MODELS || env.AI_MODEL || 'gemini-3.5-flash-lite').split(',').map((x) => x.trim()).filter((x) => /^[A-Za-z0-9._-]+$/.test(x)).slice(0, 3);
+    if (!models.length) return json({ error: 'not_configured' }, 503);
+    const mode = env.AI_MODE === 'fallback' ? 'fallback' : 'race'; // race: 가장 먼저 답한 모델 채택, fallback: 앞에서부터 하나씩 시도
+    const fail = (errs) => {
+      const e = errs.find((x) => x && x.status === 429) || errs.find((x) => x && x.status) || errs[0] || {};
+      return e.status === 429 ? json({ error: 'limit' }, 429) : json({ error: 'upstream', status: e.status || 0, detail: e.detail || String(e.message || '') }, 502);
+    };
+    if (mode === 'race' && models.length > 1) {
+      const ctrls = models.map(() => new AbortController());
+      try {
+        const win = await Promise.any(models.map((m, i) => callGemini(env, m, prompt, ctrls[i].signal).then((t) => ({ t, m, i }))));
+        ctrls.forEach((c, j) => { if (j !== win.i) c.abort(); });
+        text = win.t; usedModel = win.m;
+      } catch (agg) { return fail(agg.errors || [agg]); }
+    } else {
+      const errs = [];
+      for (const m of models) {
+        try { text = await callGemini(env, m, prompt); usedModel = m; break; } catch (e) { errs.push(e); }
+      }
+      if (!text) return fail(errs);
+    }
   } else {
     let r;
     try {
@@ -107,9 +129,10 @@ export async function onRequestPost({ request, env }) {
     if (!r.ok) return json({ error: 'upstream', status: r.status, detail: await errDetail(r) }, 502);
     const d = await r.json();
     text = (d.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('\n').trim();
+    usedModel = env.AI_MODEL || 'claude-haiku-5-5';
   }
   if (!text) return json({ error: 'empty' }, 502);
-  return json({ text });
+  return json({ text, model: usedModel });
 }
 
 export async function onRequest() { return new Response('POST만 지원해요', { status: 405 }); }
