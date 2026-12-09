@@ -1,6 +1,9 @@
 // Cloudflare Pages Function: /api/ai
-// 필요한 환경 변수(Cloudflare에서 "암호화"로 저장): ANTHROPIC_API_KEY, AI_PIN
-// 선택: AI_MODEL (기본 claude-haiku-5-5), AI_KV (KV 바인딩, 하루 사용량 제한), AI_DAILY_LIMIT (기본 60)
+// 필요한 환경 변수(Cloudflare에서 "암호화"로 저장):
+//   AI_PIN 과, 아래 둘 중 하나의 키
+//   GEMINI_API_KEY  (있으면 Gemini 사용. 모델은 AI_MODEL, 기본 gemini-2.5-flash)
+//   ANTHROPIC_API_KEY (Gemini 키가 없을 때 Claude 사용. 모델은 AI_MODEL, 기본 claude-haiku-5-5)
+// 선택: AI_KV (KV 바인딩, 하루 사용량 제한), AI_DAILY_LIMIT (기본 60)
 
 const SERVICES = ['전체', '속눈썹', '마사지', '왁싱'];
 const clean = (s, n) => String(s == null ? '' : s).replace(/[<>]/g, '').slice(0, n).trim();
@@ -54,7 +57,7 @@ function safeEqual(a, b) {
 
 export async function onRequestPost({ request, env }) {
   const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
-  if (!env.ANTHROPIC_API_KEY || !env.AI_PIN) return json({ error: 'not_configured' }, 503);
+  if (!env.AI_PIN || !(env.GEMINI_API_KEY || env.ANTHROPIC_API_KEY)) return json({ error: 'not_configured' }, 503);
   const origin = request.headers.get('origin');
   if (origin) { try { if (new URL(origin).host !== new URL(request.url).host) return json({ error: 'forbidden' }, 403); } catch (e) { return json({ error: 'forbidden' }, 403); } }
   let body; try { body = await request.json(); } catch (e) { return json({ error: 'bad_request' }, 400); }
@@ -70,17 +73,37 @@ export async function onRequestPost({ request, env }) {
     await env.AI_KV.put(key, String(n + 1), { expirationTtl: 172800 });
   }
 
-  let r;
-  try {
-    r = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: env.AI_MODEL || 'claude-haiku-5-5', max_tokens: 900, system: prompt.system, messages: [{ role: 'user', content: prompt.user }] })
-    });
-  } catch (e) { return json({ error: 'upstream' }, 502); }
-  if (!r.ok) return json({ error: 'upstream', status: r.status }, 502);
-  const d = await r.json();
-  const text = (d.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('\n').trim();
+  let text = '';
+  if (env.GEMINI_API_KEY) {
+    const model = String(env.AI_MODEL || 'gemini-2.5-flash');
+    if (!/^[A-Za-z0-9._-]+$/.test(model)) return json({ error: 'not_configured' }, 503);
+    let r;
+    try {
+      r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
+        method: 'POST',
+        headers: { 'x-goog-api-key': env.GEMINI_API_KEY, 'content-type': 'application/json' },
+        body: JSON.stringify({ systemInstruction: { parts: [{ text: prompt.system }] }, contents: [{ role: 'user', parts: [{ text: prompt.user }] }], generationConfig: { maxOutputTokens: 2048, temperature: 0.8 } })
+      });
+    } catch (e) { return json({ error: 'upstream' }, 502); }
+    if (r.status === 429) return json({ error: 'limit' }, 429);
+    if (!r.ok) return json({ error: 'upstream', status: r.status }, 502);
+    const d = await r.json();
+    const parts = (d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts) || [];
+    text = parts.map((x) => x.text || '').join('\n').trim();
+  } else {
+    let r;
+    try {
+      r = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+        body: JSON.stringify({ model: env.AI_MODEL || 'claude-haiku-5-5', max_tokens: 900, system: prompt.system, messages: [{ role: 'user', content: prompt.user }] })
+      });
+    } catch (e) { return json({ error: 'upstream' }, 502); }
+    if (r.status === 429) return json({ error: 'limit' }, 429);
+    if (!r.ok) return json({ error: 'upstream', status: r.status }, 502);
+    const d = await r.json();
+    text = (d.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('\n').trim();
+  }
   if (!text) return json({ error: 'empty' }, 502);
   return json({ text });
 }
