@@ -191,7 +191,7 @@ svg.chart { width: 100%; height: auto; display: block; margin-top: 10px; }
 
 <script>
 // ===== 가게 설정 (여기만 고치면 문구와 기본 가격이 바뀝니다) =====
-var VERSION = '2026-12-09';
+var VERSION = '2026-12-09 ai';
 var HOURS = { open: 10, close: 20 }; // 시간표에 보이는 영업시간
 var SHOP = { name: '써니뷰티', phone: '010-0000-0000', reviewUrl: 'https://map.naver.com/', reviewPerk: '다음 방문 때 3,000원 할인' };
 var SERVICES = [
@@ -579,7 +579,52 @@ function viewMsg(info, fu) {
   var refs = {}; Object.values(S.customers).forEach(function (c) { if (c.referrer) refs[c.referrer] = (refs[c.referrer] || 0) + 1; });
   var rk = Object.keys(refs).sort(function (a, b) { return refs[b] - refs[a]; });
   h += '<div class="card"><h3>소개를 많이 해 주신 분</h3><small>이분들께 작은 선물이나 감사 인사를 드리면 다음 손님을 또 데려와요.</small><div class="bars">' + (rk.length ? rk.slice(0, 5).map(function (k) { return brow(k, refs[k], refs[rk[0]], refs[k] + '명', true); }).join('') : '<div class="empty">손님 등록 때 "소개한 분"을 적으면 여기에 모여요.</div>') + '</div></div>';
+  h += '<div class="card"><h3>AI 글쓰기 도우미</h3><small>글감만 알려주면 초안을 만들어 줘요. 마음에 들게 고쳐서 쓰세요.</small><div class="list"><button type="button" class="btn" data-act="aiOpen" data-kind="promo">인스타·당근 홍보글 만들기</button><button type="button" class="btn" data-act="aiOpen" data-kind="reply">네이버 후기 답글 만들기</button><button type="button" class="btn" data-act="aiOpen" data-kind="summary">이번 달 한눈에 요약</button></div></div>';
   return h;
+}
+
+
+// ===== AI 도우미 (서버 /api/ai 를 거쳐 Claude를 호출. 키는 서버에만 있음) =====
+var AI_PIN_KEY = 'sunny-ai-pin', AIOUT = [];
+function aiPin() { try { return localStorage.getItem(AI_PIN_KEY) || ''; } catch (e) { return ''; } }
+function aiStats() {
+  var ym = TODAY().slice(0, 7), cur = monthSales(ym), prev = monthSales(shiftMonth(ym, -1)), cats = {}, src = {};
+  cur.list.forEach(function (a) { cats[a.cat] = (cats[a.cat] || 0) + a.price; });
+  Object.values(S.customers).forEach(function (c) { if ((c.created || '').slice(0, 7) === ym) src[c.source || '기타'] = (src[c.source || '기타'] || 0) + 1; });
+  var ex = monthExp(ym).reduce(function (t, e) { return t + e.amount; }, 0), fu = followups(derive());
+  return { 달: ym, 매출원: cur.sum, 지난달매출원: prev.sum, 시술건수: cur.list.length, 지출원: ex, 시술별매출원: cats, 새손님_경로별명수: src, 재방문시기손님수: fu.due.length, 오래안온손님수: fu.dormant.length };
+}
+function openAI(kind) {
+  var title = { promo: '홍보글 만들기', reply: '후기 답글 만들기', summary: '이번 달 한눈에 요약' }[kind], f = '';
+  if (kind === 'promo') f = '<div class="two"><div class="field"><label for="ai-ch">올릴 곳</label><select id="ai-ch"><option>인스타그램</option><option>당근</option></select></div><div class="field"><label for="ai-sv">시술</label><select id="ai-sv"><option>전체</option><option>속눈썹</option><option>마사지</option><option>왁싱</option></select></div></div><div class="field"><span class="lbl">말투</span>' + seg('ai-tone', ['친근', '차분'], '친근') + '</div><div class="field"><label for="ai-ev">강조할 내용</label><textarea id="ai-ev" placeholder="예: 첫 방문 30% 할인, 평일 낮 예약 가능"></textarea></div>';
+  if (kind === 'reply') f = '<div class="field"><label for="ai-rv">받은 후기를 붙여 넣으세요</label><textarea id="ai-rv" placeholder="후기 내용"></textarea></div>';
+  if (kind === 'summary') f = '<div class="hint">이번 달 매출, 시술 건수, 새 손님 경로 같은 숫자만 보내요. 손님 이름과 전화번호는 보내지 않아요.</div>';
+  var pin = aiPin() ? '' : '<div class="field"><label for="ai-pin">AI 비밀번호 (처음 한 번만)</label><input id="ai-pin" type="password" autocomplete="off" placeholder="자녀분이 알려준 비밀번호"></div>';
+  openModal('<h2>' + title + '</h2>' + f + pin + '<div class="msg" id="ai-out" style="display:none;color:var(--ink)"></div><div class="acts"><button type="button" class="btn solid" id="ai-go" data-act="aiRun" data-kind="' + kind + '">만들기</button><button type="button" class="btn ghost" data-act="closeModal">닫기</button></div>');
+}
+async function runAI(kind, btn) {
+  var pin = aiPin() || val('ai-pin').trim(), input = { shop: SHOP.name };
+  if (!pin) { toast('AI 비밀번호를 입력해 주세요.'); return; }
+  if (kind === 'promo') { input.channel = val('ai-ch'); input.service = val('ai-sv'); input.tone = radio('ai-tone'); input.event = val('ai-ev'); }
+  if (kind === 'reply') { input.review = val('ai-rv'); if (!input.review.trim()) { toast('후기 내용을 붙여 넣어 주세요.'); return; } }
+  if (kind === 'summary') { if (!Object.keys(S.appts).length) { toast('아직 기록이 없어요.'); return; } input.stats = aiStats(); }
+  btn.disabled = true; btn.textContent = '만드는 중…';
+  var out = $('#ai-out');
+  try {
+    var r = await fetch('/api/ai', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pin: pin, kind: kind, input: input }) });
+    var d = await r.json().catch(function () { return {}; });
+    if (r.ok && d.text) {
+      try { localStorage.setItem(AI_PIN_KEY, pin); } catch (e) {}
+      AIOUT = d.text.split(/\n-{3,}\n/).map(function (t) { return t.trim(); }).filter(Boolean);
+      out.style.display = 'block';
+      out.innerHTML = AIOUT.map(function (t, i) { return '<div style="margin-bottom:12px">' + esc(t).replace(/\n/g, '<br>') + '<div style="margin-top:8px"><button type="button" class="btn sm solid" data-act="copyAI" data-i="' + i + '">이 글 복사</button></div></div>'; }).join('<hr style="border:0;border-top:1px solid var(--line)">');
+    } else {
+      var m = r.status === 401 ? '비밀번호가 달라요.' : r.status === 503 ? 'AI가 아직 설정되지 않았어요. 자녀분께 알려 주세요.' : r.status === 429 ? '오늘 사용 한도에 도달했어요. 내일 다시 해보세요.' : '지금은 만들 수 없어요. 잠시 뒤 다시 해보세요.';
+      if (r.status === 401) { try { localStorage.removeItem(AI_PIN_KEY); } catch (e) {} }
+      toast(m);
+    }
+  } catch (e) { toast('인터넷 연결을 확인해 주세요.'); }
+  btn.disabled = false; btn.textContent = '다시 만들기';
 }
 
 // ===== 창(모달) =====
@@ -734,6 +779,9 @@ document.addEventListener('click', async function (e) {
       if (el.dataset.kind === 'review' || el.dataset.kind === 'confirm') { var a = S.appts[id]; if (a) { if (el.dataset.kind === 'review') a.reviewAsked = true; else a.confirmed = true; await put('appts', a); } }
       else { var c = S.customers[id]; if (c) { c.contacted = TODAY(); await put('customers', c); } }
       render(); toast('보낸 것으로 기록했어요.'); break; }
+    case 'aiOpen': openAI(el.dataset.kind); break;
+    case 'aiRun': runAI(el.dataset.kind, el); break;
+    case 'copyAI': { try { await navigator.clipboard.writeText(AIOUT[Number(el.dataset.i)] || ''); toast('복사했어요.'); } catch (err) { toast('복사가 안 돼요. 글을 길게 눌러 복사하세요.'); } break; }
     case 'settings': openSettings(); break;
     case 'reload': toast('최신 버전을 받아오는 중이에요'); setTimeout(function () { location.replace(location.pathname + '?r=' + Date.now()); }, 300); break;
     case 'backupShare': doBackup(true); break;
