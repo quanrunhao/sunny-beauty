@@ -48,6 +48,10 @@ const BUILDERS = {
   }
 };
 
+async function errDetail(r) {
+  try { const t = await r.text(); try { const j = JSON.parse(t); return String((j.error && (j.error.message || j.error.status)) || t).slice(0, 220); } catch (e) { return t.slice(0, 220); } } catch (e) { return ''; }
+}
+
 function safeEqual(a, b) {
   const x = new TextEncoder().encode(a), y = new TextEncoder().encode(b);
   let d = x.length ^ y.length;
@@ -86,7 +90,7 @@ export async function onRequestPost({ request, env }) {
       });
     } catch (e) { return json({ error: 'upstream' }, 502); }
     if (r.status === 429) return json({ error: 'limit' }, 429);
-    if (!r.ok) return json({ error: 'upstream', status: r.status }, 502);
+    if (!r.ok) return json({ error: 'upstream', status: r.status, detail: await errDetail(r) }, 502);
     const d = await r.json();
     const parts = (d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts) || [];
     text = parts.map((x) => x.text || '').join('\n').trim();
@@ -100,7 +104,7 @@ export async function onRequestPost({ request, env }) {
       });
     } catch (e) { return json({ error: 'upstream' }, 502); }
     if (r.status === 429) return json({ error: 'limit' }, 429);
-    if (!r.ok) return json({ error: 'upstream', status: r.status }, 502);
+    if (!r.ok) return json({ error: 'upstream', status: r.status, detail: await errDetail(r) }, 502);
     const d = await r.json();
     text = (d.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('\n').trim();
   }
